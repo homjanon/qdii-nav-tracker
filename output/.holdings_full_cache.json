@@ -11416,5 +11416,362 @@
    "period": "2026-06-30",
    "ts": "2026-11-03 00:11:38"
   }
+ },
+ "021662": {
+  "ts": "2026-12-07 22:51:04",
+  "year": "2026",
+  "month": "6",
+  "report_date": "2026-06-30",
+  "holdings": [
+   {
+    "seq": 1,
+    "code": "000660",
+    "name": "SK海力士",
+    "pct": 7.95,
+    "market": "KR"
+   },
+   {
+    "seq": 2,
+    "code": "005930",
+    "name": "三星电子",
+    "pct": 6.47,
+    "market": "KR"
+   },
+   {
+    "seq": 3,
+    "code": "2330",
+    "name": "台积电",
+    "pct": 5.3,
+    "market": "SKIP"
+   },
+   {
+    "seq": 4,
+    "code": "TSM",
+    "name": "台积电",
+    "pct": 3.63,
+    "market": "US"
+   },
+   {
+    "seq": 5,
+    "code": "ASML",
+    "name": "阿斯麦",
+    "pct": 3.43,
+    "market": "US"
+   },
+   {
+    "seq": 6,
+    "code": "2308",
+    "name": "台达电",
+    "pct": 3.35,
+    "market": "SKIP"
+   },
+   {
+    "seq": 7,
+    "code": "2454",
+    "name": "联发科",
+    "pct": 3.08,
+    "market": "SKIP"
+   },
+   {
+    "seq": 8,
+    "code": "6981",
+    "name": "村田制作所",
+    "pct": 3.0,
+    "market": "SKIP"
+   },
+   {
+    "seq": 9,
+    "code": "09988",
+    "name": "阿里巴巴-W",
+    "pct": 2.75,
+    "market": "HK"
+   },
+   {
+    "seq": 10,
+    "code": "009150",
+    "name": "Samsung Electro-Mechanics",
+    "pct": 2.72,
+    "market": "CN"
+   },
+   {
+    "seq": 11,
+    "code": "2345",
+    "name": "智邦",
+    "pct": 2.68,
+    "market": "SKIP"
+   },
+   {
+    "seq": 12,
+    "code": "09888",
+    "name": "百度集团-SW",
+    "pct": 2.43,
+    "market": "HK"
+   },
+   {
+    "seq": 13,
+    "code": "INTC",
+    "name": "英特尔",
+    "pct": 2.43,
+    "market": "US"
+   },
+   {
+    "seq": 14,
+    "code": "402340",
+    "name": "SK Square",
+    "pct": 2.29,
+    "market": "CN"
+   },
+   {
+    "seq": 15,
+    "code": "SNDK",
+    "name": "闪迪",
+    "pct": 2.22,
+    "market": "US"
+   },
+   {
+    "seq": 16,
+    "code": "3711",
+    "name": "日月光投控",
+    "pct": 2.21,
+    "market": "SKIP"
+   },
+   {
+    "seq": 17,
+    "code": "01415",
+    "name": "高伟电子",
+    "pct": 1.81,
+    "market": "HK"
+   },
+   {
+    "seq": 18,
+    "code": "002371",
+    "name": "北方华创",
+    "pct": 1.75,
+    "market": "CN"
+   },
+   {
+    "seq": 19,
+    "code": "00522",
+    "name": "ASMPT",
+    "pct": 1.72,
+    "market": "HK"
+   },
+   {
+    "seq": 20,
+    "code": "AMD",
+    "name": "超威半导体",
+    "pct": 1.71,
+    "market": "US"
+   },
+   {
+    "seq": 21,
+    "code": "00700",
+    "name": "腾讯控股",
+    "pct": 1.7,
+    "market": "HK"
+   },
+   {
+    "seq": 22,
+    "code": "2360",
+    "name": "致茂",
+    "pct": 1.55,
+    "market": "SKIP"
+   },
+   {
+    "seq": 23,
+    "code": "00981",
+    "name": "中芯国际",
+    "pct": 1.53,
+    "market": "HK"
+   },
+   {
+    "seq": 24,
+    "code": "NVDA",
+    "name": "英伟达",
+    "pct": 1.49,
+    "market": "US"
+   },
+   {
+    "seq": 25,
+    "code": "01888",
+    "name": "建滔积层板",
+    "pct": 1.45,
+    "market": "HK"
+   },
+   {
+    "seq": 26,
+    "code": "6976JT",
+    "name": "太阳诱电株式会社",
+    "pct": 1.43,
+    "market": "SKIP"
+   },
+   {
+    "seq": 27,
+    "code": "688012",
+    "name": "中微公司",
+    "pct": 1.38,
+    "market": "CN"
+   },
+   {
+    "seq": 28,
+    "code": "03896",
+    "name": "金山云",
+    "pct": 1.38,
+    "market": "HK"
+   },
+   {
+    "seq": 29,
+    "code": "688256",
+    "name": "寒武纪",
+    "pct": 1.32,
+    "market": "CN"
+   },
+   {
+    "seq": 30,
+    "code": "03323",
+    "name": "中国建材",
+    "pct": 1.32,
+    "market": "HK"
+   },
+   {
+    "seq": 31,
+    "code": "01519",
+    "name": "极兔速递-W",
+    "pct": 1.23,
+    "market": "HK"
+   },
+   {
+    "seq": 32,
+    "code": "01729",
+    "name": "汇聚科技",
+    "pct": 1.02,
+    "market": "HK"
+   },
+   {
+    "seq": 33,
+    "code": "017670",
+    "name": "SK电讯",
+    "pct": 0.99,
+    "market": "CN"
+   },
+   {
+    "seq": 34,
+    "code": "002475",
+    "name": "立讯精密",
+    "pct": 0.79,
+    "market": "CN"
+   },
+   {
+    "seq": 35,
+    "code": "3081",
+    "name": "联亚",
+    "pct": 0.71,
+    "market": "SKIP"
+   },
+   {
+    "seq": 36,
+    "code": "9984",
+    "name": "软银集团",
+    "pct": 0.49,
+    "market": "SKIP"
+   },
+   {
+    "seq": 37,
+    "code": "3532",
+    "name": "台胜科",
+    "pct": 0.49,
+    "market": "SKIP"
+   },
+   {
+    "seq": 38,
+    "code": "3443",
+    "name": "创意",
+    "pct": 0.45,
+    "market": "SKIP"
+   },
+   {
+    "seq": 39,
+    "code": "3376",
+    "name": "新日兴",
+    "pct": 0.39,
+    "market": "SKIP"
+   },
+   {
+    "seq": 40,
+    "code": "688820",
+    "name": "盛合晶微",
+    "pct": 0.13,
+    "market": "CN"
+   },
+   {
+    "seq": 41,
+    "code": "00668",
+    "name": "安克创新",
+    "pct": 0.09,
+    "market": "HK"
+   },
+   {
+    "seq": 42,
+    "code": "301666",
+    "name": "大普微",
+    "pct": 0.05,
+    "market": "CN"
+   },
+   {
+    "seq": 43,
+    "code": "300394",
+    "name": "天孚通信",
+    "pct": 0.04,
+    "market": "CN"
+   },
+   {
+    "seq": 44,
+    "code": "688797",
+    "name": "臻宝科技",
+    "pct": 0.04,
+    "market": "CN"
+   },
+   {
+    "seq": 45,
+    "code": "301599",
+    "name": "理奇智能",
+    "pct": 0.01,
+    "market": "CN"
+   },
+   {
+    "seq": 46,
+    "code": "001365",
+    "name": "天海电子",
+    "pct": 0.0,
+    "market": "CN"
+   },
+   {
+    "seq": 47,
+    "code": "001237",
+    "name": "惠康科技",
+    "pct": 0.0,
+    "market": "CN"
+   },
+   {
+    "seq": 48,
+    "code": "001393",
+    "name": "维通利",
+    "pct": 0.0,
+    "market": "CN"
+   },
+   {
+    "seq": 49,
+    "code": "001312",
+    "name": "福恩股份",
+    "pct": 0.0,
+    "market": "CN"
+   }
+  ],
+  "count": 49,
+  "v": 2,
+  "try": {
+   "period": "2026-06-30",
+   "ts": "2026-12-07 22:51:04"
+  }
  }
 }
