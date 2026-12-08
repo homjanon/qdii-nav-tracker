@@ -79,11 +79,64 @@ _CACHE = {}
 # 东财搜索实测：铠侠 285A → 176(JPX)、爱德万测试 6857 → 176(JPX)、三星 005930 → 177(KRX)、SK海力士 000660 → 177(KRX)
 JP_CODES = {"285A": "KIOXIA", "6857": "爱德万测试"}
 KR_CODES = {"005930": "三星电子", "000660": "SK海力士"}
-EM_MKT = {"JP": 176, "KR": 177}
+EM_MKT = {"JP": 176, "KR": 177, "TW": 178}
+# 台股市场号来自东财 searchapi（2026-12-08 实测）：2330/2308/3081 → QuoteID 178.xxxx（JYS=TWSE）
 TX_PREFIX = {"JP": "jp", "KR": "kr"}
 
+# ---- 市场判定（2026-12-08 重构）----
+# A 股合法前缀白名单：沪(600/601/603/605/688/689/900) 深(000/001/002/003/200/300/301)
+#   北交所(920/43/83/87/88)。不在白名单的 6 位数字 → 待判（如韩股 009150/017670/402340）。
+CN_PREFIX = ("600", "601", "603", "605", "688", "689", "900",
+             "000", "001", "002", "003", "200", "300", "301",
+             "920", "43", "83", "87", "88")
+# 待判市场 → yfinance 后缀 / 汇率对（报价为 1 外币兑 CNY）
+MKT_YF_SUFFIX = {"TW": ".TW", "JP": ".T", "KR": ".KS"}
+MKT_FX_PAIR = {"TW": "TWDCNY=X", "JP": "JPYCNY=X", "KR": "KRWCNY=X"}
+# 反解结果持久化（跨运行复用；output/* 由 workflow 提交，故放这里）
+MARKET_MAP_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "output", "market_map.json")
+_MARKET_MAP = {}
+
+
+def _load_market_map():
+    """读 market_map.json → {code: {"market","name","src","dev","ts"}}；缺失/损坏则空表"""
+    global _MARKET_MAP
+    try:
+        with open(MARKET_MAP_PATH, encoding="utf-8") as f:
+            d = json.load(f)
+        _MARKET_MAP = d if isinstance(d, dict) else {}
+    except Exception:
+        _MARKET_MAP = {}
+    return _MARKET_MAP
+
+
+def _save_market_map():
+    """原子写 market_map.json（失败不影响主流程）"""
+    try:
+        os.makedirs(os.path.dirname(MARKET_MAP_PATH), exist_ok=True)
+        tmp = MARKET_MAP_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
+            json.dump(_MARKET_MAP, f, ensure_ascii=False, indent=1, sort_keys=True)
+        os.replace(tmp, MARKET_MAP_PATH)
+    except Exception as e:
+        print(f"    ⚠ [市场表] 落盘失败: {repr(e)[:80]}")
+
+
+_load_market_map()
+
+
 def classify_market(code):
-    """代码 → 市场：US / HK / CN / JP / KR / SKIP"""
+    """代码 → 市场：US / HK / CN / JP / KR / TW / UNK / SKIP
+
+    2026-12-08 重构。旧规则「4 位数字→SKIP、6 位数字→CN」有两个硬伤：
+      ① 台股 2308/2330/3037/2454 被判 SKIP → analyze_fund 直接 continue，**从不取价**；
+      ② 韩股 009150/017670/402340 是 6 位、且 009/017/402 不走 A 股白名单，
+         但旧规则一律 CN → 交给新浪 A 股接口 → 报 KeyError('date') → 被丢弃。
+    现在 A 股只认白名单前缀，其余数字代码返回 **UNK（待判）**，
+    由 resolve_holdings_markets() 用「持股数 × 持仓市值」反解真实市场。
+    """
+    if not code:
+        return "SKIP"
     if re.fullmatch(r"[A-Za-z]+", code):
         return "US"
     # 日韩股优先（如 285A/6857 日股、005930/000660 韩股）
@@ -91,12 +144,15 @@ def classify_market(code):
         return "JP"
     if code in KR_CODES:
         return "KR"
+    m = _MARKET_MAP.get(code)
+    if m and m.get("market"):
+        return m["market"]          # 反解结果（跨运行复用）
     if code.isdigit():
         if len(code) == 5 and code.startswith(("0", "1", "2")):
             return "HK"
-        if len(code) == 6:
-            return "CN"  # A股全市场：主板 000/600/601/603/605 + 创业板 300 + 科创板 688（2026-08-26 修复：原来只认 3 开头，误判 600183/603986/688498 为 SKIP）
-        return "SKIP"
+        if len(code) == 6 and code.startswith(CN_PREFIX):
+            return "CN"
+        return "UNK"                # 4 位（台/日）、6 位非 A 股前缀（韩）
     return "SKIP"
 
 # 数据源使用统计（可观测性汇总，2026-08-21）
@@ -239,12 +295,16 @@ def fetch_f10(code, topline=20, year="", month=""):
         params["year"], params["month"] = year, month
 
     def _fetch():
-        r = requests_mod.get(F10_URL, params=params, headers=HEADERS_F10, timeout=20)
-        r.encoding = "utf-8"
-        m = re.search(r'var apidata=\s*\{\s*content:"(.*?)",\s*arryear', r.text, re.S)
-        return m.group(1) if m else r.text
+        # 2026-12-08：requests 的 timeout 管不到 DNS 解析。2026-12-08 06:00 那次
+        #   008254 的 F10 挂在 DNS 上 13 分钟（3 次重试 × ~4min），撞穿 step 的 25 分钟上限。
+        #   这里用 SIGALRM 硬超时（同 _ak_call），Linux CI 可中断 select/connect。
+        with _time_limit(25, f"F10 {code}"):
+            r = requests_mod.get(F10_URL, params=params, headers=HEADERS_F10, timeout=20)
+            r.encoding = "utf-8"
+            m = re.search(r'var apidata=\s*\{\s*content:"(.*?)",\s*arryear', r.text, re.S)
+            return m.group(1) if m else r.text
 
-    return _retry_call(_fetch, label=f"F10 {code}")
+    return _retry_call(_fetch, label=f"F10 {code}", attempts=2)
 
 def _split_period_sections(html):
     """把 F10 content 按「20XX年N季度股票投资明细」切成 [(year, quarter, section), ...]
@@ -258,20 +318,51 @@ def _split_period_sections(html):
     return out
 
 
-def _pct_col_index(section):
-    """按表头定位「占净值比例」列位（找不到返回 None）
+def _col_indexes(section):
+    """按表头定位列位 → {"pct","shares","mv"}（找不到的键不出现）
+
     两类表格列位不同，写死必然错：
-      最新期（含实时行情）9 列：序号/代码/名称/最新价/涨跌幅/相关资讯/**占净值比例**/持股数/市值 → 第 6 列
-      历史期（半年报/年报）7 列：序号/代码/名称/相关资讯/**占净值比例**/持股数/市值 → 第 4 列
+      最新期（含实时行情）9 列：序号/代码/名称/最新价/涨跌幅/相关资讯/**占净值比例**/持股数/市值
+      历史期（半年报/年报）7 列：序号/代码/名称/相关资讯/**占净值比例**/持股数/市值
+    2026-12-08：同时取「持股数（万股）」和「持仓市值（万元人民币）」——市场反解要用。
     """
     th = re.search(r"<thead>(.*?)</thead>", section or "", re.S)
     if not th:
-        return None
+        return {}
     heads = [re.sub(r"<[^>]+>", "", x) for x in re.findall(r"<th[^>]*>(.*?)</th>", th.group(1), re.S)]
+    out = {}
     for i, h in enumerate(heads):
         if "占净值比例" in h:
-            return i
-    return None
+            out["pct"] = i
+        elif "持股数" in h:
+            out["shares"] = i
+        elif "市值" in h:
+            out["mv"] = i
+    return out
+
+
+def _pct_col_index(section):
+    """按表头定位「占净值比例」列位（找不到返回 None）"""
+    return _col_indexes(section).get("pct")
+
+
+def _cell_num(tds, i):
+    """取第 i 个单元格的数值（去千分位/百分号；越界/空/占位 → None）"""
+    if i is None or i < 0 or i >= len(tds):
+        return None
+    s = re.sub(r"<[^>]+>", "", tds[i]).strip().replace(",", "").replace("%", "")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _period_end(year, quarter):
+    """(2026, 3) → '2026-09-30'；任一为空 → None"""
+    if not year or not quarter:
+        return None
+    qe = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}.get(int(quarter))
+    return f"{int(year)}-{qe}" if qe else None
 
 
 def parse_holdings(html, year=None, quarter=None):
@@ -287,22 +378,31 @@ def parse_holdings(html, year=None, quarter=None):
          原实现写死 tds[6] 且要求 ≥9 列 → 历史期整段 7 列全部被 skip，一条都出不来。
     """
     section = html
+    py, pq = None, None
     secs = _split_period_sections(html)
     if secs:
         if year and quarter:
             hit = [s for s in secs if s[0] == int(year) and s[1] == int(quarter)]
-            section = hit[0][2] if hit else ""
+            if hit:
+                section, py, pq = hit[0][2], hit[0][0], hit[0][1]
+            else:
+                section = ""
         elif quarter:
             hit = [s for s in secs if s[1] == int(quarter)]
-            section = hit[0][2] if hit else ""
+            if hit:
+                section, py, pq = hit[0][2], hit[0][0], hit[0][1]
+            else:
+                section = ""
         else:
-            section = secs[0][2]
+            section, py, pq = secs[0][2], secs[0][0], secs[0][1]
     if not section:
         return []
 
     m = re.search(r"<tbody>(.*?)</tbody>", section, re.S)
     body = m.group(1) if m else section
-    pct_i = _pct_col_index(section)
+    _cols = _col_indexes(section)
+    pct_i = _cols.get("pct")
+    _pend = _period_end(py, pq)
 
     out = []
     for tr in re.findall(r"<tr>(.*?)</tr>", body, re.S):
@@ -332,7 +432,11 @@ def parse_holdings(html, year=None, quarter=None):
             # 2026-09-05 容错：占比为 '---'/空 等占位（部分基金披露格式），该行占比按 0 处理
             pct = 0.0
         out.append({"seq": int(seq), "code": code, "name": name, "pct": pct,
-                    "market": classify_market(code)})
+                    "market": classify_market(code),
+                    # 2026-12-08：市场反解用（持股数万股 / 持仓市值万元人民币 / 报告期末）
+                    "shares": _cell_num(tds, _cols.get("shares")),
+                    "mv": _cell_num(tds, _cols.get("mv")),
+                    "period_end": _pend})
     return out
 
 # ============ 持仓报告期校验（2026-09-18 加入）============
@@ -751,29 +855,55 @@ def _em_jpkr(code, market):
 
     return _retry_call(_fetch, label=f"东财{market} {code}", attempts=2, wait=1.5, verbose=True)
 
+def _em_tw(code):
+    """东财台股日线（secid=178.xxxx）
+
+    2026-12-08：台股「境内优先」用东财主源，但东财 push2his 在 CI 常被 IP 限流
+    （项目历史实测 11 成功 / 35 失败），放在首位会让每只台股先白等好几个请求。
+    故复用源级熔断：连续 _SRC_BREAK_AFTER 次拿不到数据 → 本次运行直接跳过东财，
+    后续台股走 yfinance。可用时优先用境内源（更新更及时、无跨市场时差）。
+    """
+    if not _src_usable("东财"):
+        return None
+    df = _em_jpkr(code, "TW")
+    _src_mark("东财", df is not None)
+    return df
+
+
 def _yf_jpkr(code, market):
-    """yfinance 日韩股（首选，2026-08-21 起：285A.T / 005930.KS / 000660.KS）
-    2026-08-22 精简：固定 start→period='6mo'（~130 交易日，足够 NNLS+β 回归）"""
+    """yfinance 日/韩/台股（JP=.T / KR=.KS / TW=.TW）
+    2026-08-22 精简：固定 period='6mo'（~130 交易日，足够 NNLS+β 回归）
+    2026-12-08：加台股 .TW（yfinance 是台股唯一可用源：东财 push2his IP 限流、
+     腾讯/新浪均无台股接口。实测 2308/2330/3037/2454 各 126 行）"""
     if not _HAS_YF:
         return None
-    suffix = ".T" if market == "JP" else ".KS"
-    sym = code + suffix
+    # 台股两个后缀：上市 .TW / 上柜 .TWO（3081 联亚光电只有 .TWO，实测 126 行）
+    syms = ([code + ".TW", code + ".TWO"] if market == "TW"
+            else [code + MKT_YF_SUFFIX.get(market, ".T")])
 
-    def _fetch():
-        t = yf.Ticker(sym)
-        hist = _yf_history(t, auto_adjust=False)
-        if hist is None or len(hist) == 0:
-            return None
-        df = hist.reset_index()[["Date", "Close"]].rename(
-            columns={"Date": "date", "Close": "close"})
-        df["date"] = pd.to_datetime(df["date"])
-        # 2026-08-26 修复：yfinance 返回 tz-aware 日期，与新浪(朴素)比较崩溃
-        # （012922 等含日韩股基金报 Cannot compare tz-naive and tz-aware）
-        if getattr(df["date"].dtype, "tz", None) is not None:
-            df["date"] = df["date"].dt.tz_localize(None)
-        return df
+    def _mk(sym):
+        def _fetch():
+            hist = _yf_history(yf.Ticker(sym), auto_adjust=False)
+            if hist is None or len(hist) == 0:
+                return None
+            df = hist.reset_index()[["Date", "Close"]].rename(
+                columns={"Date": "date", "Close": "close"})
+            df["date"] = pd.to_datetime(df["date"])
+            # 2026-08-26 修复：yfinance 返回 tz-aware 日期，与新浪(朴素)比较崩溃
+            # （012922 等含日韩股基金报 Cannot compare tz-naive and tz-aware）
+            if getattr(df["date"].dtype, "tz", None) is not None:
+                df["date"] = df["date"].dt.tz_localize(None)
+            return df
+        return _fetch
 
-    return _retry_call(_fetch, label=f"yf{market} {code}", attempts=2, wait=2.0, verbose=True)
+    for i, sym in enumerate(syms):
+        # 第一个后缀只试 1 次（多数台股是 .TW，别为偶发失败多等一轮）；兜底后缀试 2 次
+        r = _retry_call(_mk(sym), label=f"yf{market} {sym}",
+                        attempts=(1 if i == 0 and len(syms) > 1 else 2),
+                        wait=2.0, verbose=True)
+        if r is not None and len(r):
+            return r
+    return None
 
 def _tencent_jpkr_snapshot(code, market):
     """腾讯日韩股快照（当日预测兜底，kr005930 / jp285A）"""
@@ -832,6 +962,131 @@ def _tencent_snapshot_df(code, market):
 
     return _retry_call(_fetch, label=f"腾讯快照 {code}", attempts=2, wait=1.0)
 
+# ============ 市场反解（2026-12-08）============
+# 背景：数字代码无法靠位数判市场 ——
+#   台股 2308/2330/3037/2454 与日股 5706/9984/8035 都是 4 位，且**存在同号撞车**
+#   （2330.TW 台积电 vs 2330.T 日本某股；2454/2317/2345/3443/5706 同理）
+#   → "哪个后缀先取到数据就用哪个" 会静默选错市场；
+#   韩股 009150/017670/402340 是 6 位，被旧规则当深市 A 股 → 新浪接口 KeyError → 丢弃。
+# 判据：F10 每行同时披露「持股数（万股）」「持仓市值（万元人民币）」，相除 = 隐含人民币价；
+#   候选市场在**报告期末**的收盘 × 当日汇率(→CNY) 与之比对，偏差最小者即真实市场。
+# 实测 29 个待判代码：正确市场偏差 −0.2%~−1.1%，撞号市场 −69%~−99%，判别力充分。
+_FX_CACHE = {}
+
+
+def _close_on(sym, day, days_back=12):
+    """yfinance 取 sym 在 day（含）之前最近一个交易日的收盘价"""
+    if not _HAS_YF or not day:
+        return None
+    s = (pd.Timestamp(day) - pd.Timedelta(days=days_back)).strftime("%Y-%m-%d")
+    e = (pd.Timestamp(day) + pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+
+    def _fetch():
+        h = yf.Ticker(sym).history(start=s, end=e, auto_adjust=False)
+        if h is None or len(h) == 0:
+            return None
+        if getattr(h.index.dtype, "tz", None) is not None:
+            h.index = h.index.tz_localize(None)
+        h = h[h.index <= pd.Timestamp(day)]
+        if not len(h):
+            return None
+        return float(h["Close"].iloc[-1])
+
+    return _retry_call(_fetch, attempts=2, wait=1.0)
+
+
+def _fx_on(mk, day):
+    """报告期末「1 单位外币 → CNY」汇率（TWDCNY=X 等）"""
+    key = (mk, str(day)[:10])
+    if key not in _FX_CACHE:
+        pair = MKT_FX_PAIR.get(mk)
+        _FX_CACHE[key] = _close_on(pair, day, days_back=7) if pair else None
+    return _FX_CACHE[key]
+
+
+def resolve_market(code, name="", mv=None, shares=None, day=None, tol=6.0):
+    """反解数字代码的真实市场 → (market|None, {候选市场: 偏差%})"""
+    if not (mv and shares and shares > 0 and day):
+        return None, {}
+    p_imp = float(mv) / float(shares)
+    ev = {}
+    for mk in ("TW", "JP", "KR"):
+        c = _close_on(code + MKT_YF_SUFFIX[mk], day)
+        fx = _fx_on(mk, day) if c is not None else None
+        if c is None or not fx:
+            continue
+        ev[mk] = (c * fx - p_imp) / p_imp * 100.0
+    if not ev:
+        print(f"    ⚠ [市场反解] {code} {name[:14]} 无任何候选行情，保持跳过")
+        return None, ev
+    best = min(ev, key=lambda k: abs(ev[k]))
+    if abs(ev[best]) <= tol:
+        return best, ev
+    if len(ev) == 1:
+        # 唯一候选 → 市场确定；偏差大通常是拆股（yfinance 历史价已按拆股回溯调整）
+        print(f"    ⚠ [市场反解] {code} {name[:14]} 唯一候选 {best}，偏差 {ev[best]:+.1f}%"
+              f"（疑似拆股），按候选采纳")
+        return best, ev
+    print("    ⚠ [市场反解] %s %s 歧义未解，保持跳过：%s"
+          % (code, name[:14], " ".join("%s%+.1f%%" % (k, v) for k, v in sorted(ev.items()))))
+    return None, ev
+
+
+def resolve_holdings_markets(holdings, verbose=True):
+    """把持仓里「待判(UNK)」的代码反解成具体市场，并就地更新 market 字段
+
+    结果落 output/market_map.json（跨运行复用 → 只有新代码才付网络成本）。
+    未解出的保持 UNK（等价于原 SKIP 行为），不会静默用错市场。
+    返回 {code: market}（本次新解出的）。
+    """
+    todo = [h for h in holdings if h.get("market") == "UNK"]
+    if not todo:
+        return {}
+    # 熔断（2026-12-08）：每个新代码最多 3 个候选 × 2 次重试 = 6 个 yfinance 请求，
+    #   首次遇到大批新代码可能一口气打爆 Yahoo 限流 —— 而 yfinance 同时是美股/日韩/台股的
+    #   主行情源，被打限流会**连带毁掉整份报告**。所以：单轮最多探 40 个代码，连续 3 个
+    #   代码取不到任何候选行情即停止（下轮重试），余下保持 UNK（= 原 SKIP 行为）。
+    MAX_PROBES = 40
+    seen, new = set(), {}
+    misses = 0
+    t0 = time.time()
+    for h in todo:
+        c = h.get("code")
+        if not c or c in seen:
+            continue
+        if len(seen) >= MAX_PROBES:
+            print(f"    ⚠ [市场反解] 本轮已探 {MAX_PROBES} 个代码，余下留到下轮（防限流）")
+            break
+        seen.add(c)
+        mk, ev = resolve_market(c, h.get("name", ""), h.get("mv"), h.get("shares"),
+                                h.get("period_end"))
+        if not ev:
+            misses += 1
+            if misses >= 3:
+                print("    ⚠ [市场反解] 连续 3 个代码无候选行情（疑似 yfinance 限流/不可用），"
+                      "本轮停止反解，余下保持跳过（下轮重试）")
+                break
+            continue
+        misses = 0
+        if not mk:
+            continue
+        new[c] = mk
+        _MARKET_MAP[c] = {"market": mk, "name": h.get("name", ""), "src": "implied",
+                          "dev": round(ev.get(mk, 0.0), 2),
+                          "ts": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+        if verbose:
+            print("    + [市场] %s %s → %s（隐含价偏差 %+.1f%%）"
+                  % (c, (h.get("name") or "")[:14], mk, ev.get(mk, 0.0)))
+    if new:
+        _save_market_map()
+        for h in holdings:
+            if h.get("code") in new:
+                h["market"] = new[h["code"]]
+        print("    [市场] 新解出 %d 个代码（耗时 %.1fs），已写 market_map.json"
+              % (len(new), time.time() - t0))
+    return new
+
+
 def get_price_df(code, market, allow_snapshot=True):
     """个股日线（主源 → 备源，均失败再退腾讯快照兜底）：
     - US:    yfinance（6mo，含当天实时）→ akshare 新浪（全历史）
@@ -847,6 +1102,14 @@ def get_price_df(code, market, allow_snapshot=True):
         df = fallback_chain([("yf", lambda: _yf_us_daily(code)),
                              ("sina", lambda: _sina_price(code, market))],
                             label=f"美股{code}")
+    elif market == "TW":
+        # 台股（2026-12-08）：yfinance 优先（.TW 上市 / .TWO 上柜，一次请求覆盖绝大多数票），
+        #   东财 secid 178.xxxx 兜底（腾讯/新浪均无台股接口）。东财在 CI 常被 IP 限流
+        #   （历史实测 11 成功 / 35 失败），放最后可避免每只票先白等几轮；
+        #   真有漏网时再走东财，且受源级熔断约束。
+        df = fallback_chain([("yf", lambda: _yf_jpkr(code, market)),
+                             ("em", lambda: _em_tw(code))],
+                            label=f"台股{code}")
     elif market in ("JP", "KR"):
         # 日韩股：yfinance 首选（云端稳定 .T/.KS）→ 东财备源 → 腾讯快照兜底
         df = fallback_chain([("yf", lambda: _yf_jpkr(code, market)),
@@ -869,6 +1132,8 @@ def get_price_df(code, market, allow_snapshot=True):
         elif market in ("JP", "KR"):
             _fx = [("东财", lambda: _em_jpkr(code, market)),
                    ("腾讯", lambda: _tencent_series(code, market))]
+        elif market == "TW":
+            _fx = [("东财", lambda: _em_jpkr(code, "TW"))]   # 腾讯/新浪无台股接口
         else:
             _fx = None
         if _fx:
@@ -885,6 +1150,9 @@ def get_price_df(code, market, allow_snapshot=True):
             _CACHE[code] = snap
             return snap
 
+    if market == "CN":
+        print(f"    ⚠ [CN 取价失败] {code} —— 若该标的其实在台/日/韩上市，"
+              f"可在 output/market_map.json 手工指定 market")
     _CACHE[code] = None
     return None
 
@@ -1139,7 +1407,8 @@ def gap_cache_flush():
 
 
 _TRADING_DAY_CACHE = {}
-_MKT_CAL_NAME = {"US": "NYSE", "HK": "XHKG", "CN": "XSHG", "JP": "JPX", "KR": "XKRX"}
+_MKT_CAL_NAME = {"US": "NYSE", "HK": "XHKG", "CN": "XSHG", "JP": "JPX", "KR": "XKRX",
+                 "TW": "XTAI"}   # TW 2026-12-08 新增（pandas_market_calendars 实测可用）
 
 # 源级熔断（2026-09-24）：同一补齐源连续 N 次补不到 → 本次运行不再尝试该源。
 # 动机（云端实测）：GitHub runner 上 东财 push2his 仅 11 成功 / 35 失败，每次失败都含
