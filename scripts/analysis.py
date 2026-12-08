@@ -483,18 +483,24 @@ def analyze_fund(code, year_q1=2026, month_q1=3, start_date="2025-08-01",
         return {"code": code, "error": f"持仓数据过期（{pa}）", "holdings_proxy": holdings_proxy}
     if period:
         print(f"[{code}] 持仓期次: {period[0]}Q{period[1]}" + (f"（代理自 {hold_code}）" if holdings_proxy else ""))
+    # 市场反解（2026-12-08）：台股 4 位码、韩股 6 位非 A 股前缀码位数判不出市场，
+    #   用 F10 披露的「持股数 + 持仓市值」反推人民币价，与候选市场期末价×汇率比对定市场。
+    #   未解出的保持 UNK（等价于原 SKIP），不会静默用错市场。结果落 output/market_map.json。
+    dfet.resolve_holdings_markets(h_q2 + h_q1)
     q2_total = sum(x["pct"] for x in h_q2)
     us_q2 = sum(x["pct"] for x in h_q2 if x["market"] == "US")
     hk_q2 = sum(x["pct"] for x in h_q2 if x["market"] == "HK")
     _srctxt = {"live": "实时", "cache-fresh": "缓存复用", "cache": "缓存兜底", "none": "无"}
     src_note = " 持仓来源: 当期=%s 上期=%s" % (_srctxt.get(src_q2, src_q2), _srctxt.get(src_q1, src_q1))
-    print(f"[{code}] 当期披露 {q2_total:.1f}% (美股{us_q2:.1f}% 港{hk_q2:.1f}%){src_note}")
+    print(f"[{code}] 当期披露 {q2_total:.1f}% (美股{us_q2:.1f}% 港{hk_q2:.1f}%){src_note}"
+          + (f"  ⚠ 未判市场 {sum(x['pct'] for x in h_q2 if x['market'] in ('SKIP', 'UNK')):.1f}%"
+             if any(x["market"] in ("SKIP", "UNK") for x in h_q2) else ""))
 
     # 2. 行情（Q1+Q2 并集）
     price_map = {}
     all_h = h_q1 + h_q2
     for h in all_h:
-        if h["market"] == "SKIP":
+        if h["market"] in ("SKIP", "UNK"):     # UNK=反解未成功（2026-12-08）
             continue
         px = dfet.get_price_df(h["code"], h["market"])
         if px is not None:
@@ -564,5 +570,5 @@ def analyze_fund(code, year_q1=2026, month_q1=3, start_date="2025-08-01",
             "holdings_period": f"{period[0]}Q{period[1]}" if period else None,
             "static": stat_static, "roll": stat_roll,
             "nnls_weight": {k: round(v, 4) for k, v in last_w.items()} if last_w else None,
-            "ndx_beta": beta6, "skipped": [h["code"] for h in all_h if h["market"] == "SKIP"],
+            "ndx_beta": beta6, "skipped": [h["code"] for h in all_h if h["market"] in ("SKIP", "UNK")],
             "us_last": str(us_last), "predict": pred_next, "predict_blocked": blocked_reason}
