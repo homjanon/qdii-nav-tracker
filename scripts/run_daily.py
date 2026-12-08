@@ -246,7 +246,17 @@ def main():
     history = load_history()
 
     results = {}
+    # 全局软预算（2026-12-08）：单个源挂死已有 _time_limit 硬超时兜底，但"每只基金都慢一截"
+    #   仍可能撞穿 step 的 25 分钟上限（撞穿=当日零产出，最坏结果）。超过 15 分钟就放弃
+    #   剩余基金，保证后面的渲染/提交还能跑完，出一份"部分基金"的报告。
+    _LOOP_BUDGET = 15 * 60
+    _t_loop = _time.time()
     for code in FUNDS:
+        if _time.time() - _t_loop > _LOOP_BUDGET:
+            print(f"  ⚠ [预算] 分析已用 {_time.time() - _t_loop:.0f}s > {_LOOP_BUDGET}s，"
+                  f"跳过剩余基金（从 {code} 起）以保证出报告", flush=True)
+            results.setdefault(code, {"code": code, "error": "跳过：分析超预算"})
+            break
         try:
             r = ana.analyze_fund(code, holdings_proxy=FUND_PROXIES.get(code),
                                  provisional=provisional,
