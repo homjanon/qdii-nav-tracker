@@ -16,11 +16,14 @@ import data_fetcher as dfet
 US_CODES_POOL = None  # 动态识别，不硬编码
 
 def _weights(holdings):
-    """披露权重 {code: pct/100}，仅保留有行情源的美股/港股/A股/日韩股
-    2026-08-26：加入 JP/KR——净值日定价含 T 日日韩收盘（与美股/港/A股同基准），此前日韩被排除是预测盲区"""
+    """披露权重 {code: pct/100}，仅保留有行情源的美股/港股/A股/日韩股/台股
+    2026-08-26：加入 JP/KR——净值日定价含 T 日日韩收盘（与美股/港/A股同基准），此前日韩被排除是预测盲区
+    2026-12-11：加入 TW——这是台股「行情取到了却进不了篮子」的**真正根因**：12-08 只修了
+      classify_market/取价，但这份白名单没同步，台股权重恒为 0（021662 的 4 只台股
+      共 11.7% 权重从未参与计算，页面自然也没有涨跌幅）。"""
     w = {}
     for h in holdings:
-        if h["market"] in ("US", "HK", "CN", "JP", "KR"):
+        if h["market"] in ("US", "HK", "CN", "JP", "KR", "TW"):
             w[h["code"]] = h["pct"] / 100
     return w
 
