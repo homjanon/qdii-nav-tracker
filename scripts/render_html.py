@@ -501,6 +501,8 @@ def render(report, history, out_path, full_holdings=None):
         # 最新涨跌幅（来自 predict.contributors；2026-08-26 新增列）
         p = r.get("predict") or {}
         contrib_ret = {x.get("code"): x.get("ret") for x in (p.get("contributors") or [])}
+        # 2026-12-11：目标日收盘价缺失的成分（如台股当日数据未落定）→ 表格标"数据未到"
+        _stale_set = set(p.get("stale_symbols") or [])
         rows = []
         changed = 0
         for x in sorted(holdings, key=lambda v: v["pct"], reverse=True):
@@ -517,6 +519,8 @@ def render(report, history, out_path, full_holdings=None):
             if ret is not None and ret == ret:  # 非 NaN
                 _cls = "up" if ret > 0 else ("down" if ret < 0 else "")
                 ret_cell = f'<span class="{_cls}">{ret*100:+.2f}%</span>'
+            elif c in _stale_set:
+                ret_cell = '<span class="sub">数据未到</span>'
             else:
                 ret_cell = "-"
             rows.append(f"<tr><td>{esc(c)}</td><td>{esc(nm)}</td><td>{d:.1f}%</td><td>{wt*100:.1f}%</td>"
