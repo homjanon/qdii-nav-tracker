@@ -1356,7 +1356,11 @@ GAP_WINDOW_DAYS = 35
 # 单标的近期缺口上限：超过视为「日历不匹配 / 长期停牌」，不做占位，仅告警
 GAP_MAX_PER_SYMBOL = 12
 # 需要做缺口补齐的市场：以 yfinance 为主源的市场（HK/CN 主源是新浪，历史完整，不动）
-REPAIR_MARKETS = {"US", "JP", "KR"}
+# 2026-12-11：加 TW —— 台股同样以 yfinance 为主源，Yahoo 偶发返回「最后一根 K 线整行空值」
+#   （台湾 13:30 收盘，06:00 跑批时当日数据有时尚未落定）。原先 TW 不在名单里 →
+#   NaN 收盘价既不补齐、也不告警，`asof_ret` 直接返回 NaN，4 只台股被静默剔除
+#   （实测 2026-12-11 那次：021662 的 contributors 只有 7 只，台股 4 只全丢）。
+REPAIR_MARKETS = {"US", "JP", "KR", "TW"}
 
 # ---- 缺口补齐结果持久化缓存（2026-09-25）----
 # 历史交易日的收盘价**不可变** → 补一次即可永久复用。
@@ -1819,6 +1823,18 @@ def _repair_missing_days(df, market, key, fetchers):
                 gap_cache_put(key, x, got[x])  # 历史收盘不可变 → 永久复用
 
     unresolved = [x for x in need if x not in got]
+    # 2026-12-11：台股「目标日那根 K 线为空」通常是 Yahoo 当日数据还没落定，不是数据错。
+    #   若登记为 unresolved，缺口门控（analysis: unresolved_gaps）会让**整只基金**当天不出预测 ——
+    #   为了 4 个成分丢掉整只基金，代价过大。故 TW 的「末行空缺」走 stale（仅展示层标注），
+    #   历史中间缺日仍按 unresolved 处理（真缺口，照旧补齐/告警）。
+    if unresolved and market == "TW":
+        _st = [x for x in unresolved if x >= dmax]
+        if _st:
+            for x in _st:
+                DATA_QUALITY.setdefault("stale", []).append({"symbol": key, "date": str(x)})
+            print(f"    ⚠ [数据未到] {key} 目标日 {[str(x) for x in _st]} 收盘价缺失"
+                  f"（台股当日数据未落定）→ 该成分本日不计入预测")
+            unresolved = [x for x in unresolved if x not in _st]
     if unresolved:
         have_now = set(d["date"].dt.date)
         ph = [x for x in unresolved if x not in have_now]
