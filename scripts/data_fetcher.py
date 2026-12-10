@@ -155,6 +155,24 @@ def classify_market(code):
         return "UNK"                # 4 位（台/日）、6 位非 A 股前缀（韩）
     return "SKIP"
 
+
+def _refresh_marks(holdings):
+    """按**当前** classify_market 重算每只持仓的 market（纯本地，0 网络）
+
+    2026-12-10：持仓缓存（holdings_cache.json）里存的是**解析后的字典**，market 字段是
+      写入当天判定的。市场判定逻辑一升级（如 12-08 新增 TW/KR），旧缓存就让新规则整条失效：
+      12-09/12-10 两次运行 009150 仍是 CN（走新浪 A 股 → KeyError）、台股 4 只仍是 SKIP
+      （"未判市场 11.7%"），而缓存 7 天才重新校验 → 这个 bug 会自己撑 5 天。
+    所以在**每个返回持仓的出口**用当前规则重算，以后改判定逻辑无需清缓存。
+    """
+    for h in (holdings or []):
+        if isinstance(h, dict) and h.get("code"):
+            try:
+                h["market"] = classify_market(h["code"])
+            except Exception:
+                pass
+    return holdings
+
 # 数据源使用统计（可观测性汇总，2026-08-21）
 SRC_STATS = {}  # {源名: {"ok": N, "fail": M, "sec": 累计秒}}
 
@@ -575,9 +593,9 @@ def get_holdings_full(code, force=False):
         try:
             ts = datetime.datetime.strptime(entry["ts"], "%Y-%m-%d %H:%M:%S")
             if (datetime.datetime.now() - ts).days <= HOLDINGS_FULL_MAX_AGE_DAYS:
-                return entry["holdings"], "cache", entry.get("report_date", "")
+                return _refresh_marks(entry["holdings"]), "cache", entry.get("report_date", "")
         except Exception:
-            return entry["holdings"], "cache", entry.get("report_date", "")
+            return _refresh_marks(entry["holdings"]), "cache", entry.get("report_date", "")
 
     # ①.5 负缓存：最近 HOLDINGS_FULL_RETRY_DAYS 天内已尝试过该期次 → 先用旧数据
     _tr = entry.get("try") or {}
@@ -586,7 +604,7 @@ def get_holdings_full(code, force=False):
         try:
             ts2 = datetime.datetime.strptime(_tr.get("ts", ""), "%Y-%m-%d %H:%M:%S")
             if (datetime.datetime.now() - ts2).days <= HOLDINGS_FULL_RETRY_DAYS:
-                return entry["holdings"], "cache", entry.get("report_date", "")
+                return _refresh_marks(entry["holdings"]), "cache", entry.get("report_date", "")
         except Exception:
             pass
 
@@ -600,14 +618,14 @@ def get_holdings_full(code, force=False):
                            "v": HOLDINGS_FULL_CACHE_V,
                            "try": {"period": latest, "ts": time.strftime("%Y-%m-%d %H:%M:%S")}}
             _save_full_cache(cache)
-            return h, "live", rd
+            return _refresh_marks(h), "live", rd
 
     # ③ 全失败 → 旧缓存兜底，并记下负缓存时间戳（避免天天重拉）
     if entry.get("holdings"):
         entry["try"] = {"period": latest, "ts": time.strftime("%Y-%m-%d %H:%M:%S")}
         cache[code] = entry
         _save_full_cache(cache)
-        return entry["holdings"], "cache", entry.get("report_date", "")
+        return _refresh_marks(entry["holdings"]), "cache", entry.get("report_date", "")
     return [], "none", ""
 
 # 持仓缓存（F10 偶发超时兜底）：output/holdings_cache.json
@@ -618,6 +636,11 @@ HOLDINGS_CACHE_MAX_AGE_DAYS = 90  # 实时失败时的兜底有效期（持仓�
 #   每天实时拉是纯浪费。距上次实时校验 ≥ 本天数才重新联网核对期次。
 #   安全性：期次落后 >2 个季度才判过期（HOLDING_STALE_QUARTERS=2），7 天延迟完全无害。
 HOLDINGS_REVALIDATE_DAYS = 7
+# 解析器版本（2026-12-10）：条目里带 "v"，与当前不一致即视为失效并重解析一次。
+#   动机：12-08 给持仓加了 shares/mv/period_end（市场反解要用），但旧缓存条目没有这些字段，
+#   且 market 是按旧判定写死的。没有版本号时，旧缓存会一直命中到 7 天过期为止。
+#   与本文件 parse_holdings 的输出结构有任何改动时，都要 +1。
+HOLDINGS_CACHE_V = 3
 
 
 def _period_to_str(period):
@@ -678,11 +701,12 @@ def get_holdings(code, year="", month=""):
     cache = _load_holdings_cache()
     entry = cache.get(cache_key)
 
-    # ① 缓存优先：未到重新校验期、且带报告期 → 直接复用（0 网络请求）
-    if entry and entry.get("holdings") and entry.get("period"):
+    # ① 缓存优先：未到重新校验期、带报告期、解析器版本一致 → 直接复用（0 网络请求）
+    if (entry and entry.get("holdings") and entry.get("period")
+            and entry.get("v") == HOLDINGS_CACHE_V):
         age = _entry_age_days(entry)
         if age is not None and age < HOLDINGS_REVALIDATE_DAYS:
-            return entry["holdings"], "cache-fresh", _period_from_str(entry.get("period"))
+            return _refresh_marks(entry["holdings"]), "cache-fresh", _period_from_str(entry.get("period"))
 
     # ② 实时获取（同时解析报告期，替代原先独立的一次请求）
     html = fetch_f10(code, HOLDINGS_TOP_N, year, month)
@@ -691,17 +715,17 @@ def get_holdings(code, year="", month=""):
         if h:
             period = _period_to_str(parse_report_period(html))
             cache[cache_key] = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"),
-                                "year": year, "month": month,
+                                "year": year, "month": month, "v": HOLDINGS_CACHE_V,
                                 "period": period, "holdings": h}
             _save_holdings_cache(cache)
-            return h, "live", _period_from_str(period)
+            return _refresh_marks(h), "live", _period_from_str(period)
 
     # ③ 实时失败 → 缓存兜底（沿用 HOLDINGS_CACHE_MAX_AGE_DAYS 有效期）
     if entry and entry.get("holdings"):
         age = _entry_age_days(entry)
         if age is None or age <= HOLDINGS_CACHE_MAX_AGE_DAYS:
             print("    !! %s F10 实时失败，使用持仓缓存（%s）" % (code, entry.get("ts")))
-            return entry["holdings"], "cache", _period_from_str(entry.get("period"))
+            return _refresh_marks(entry["holdings"]), "cache", _period_from_str(entry.get("period"))
     return [], "none", None
 
 # ============ 净值（双源：东财 lsjz 直连主 → akshare 备）============
