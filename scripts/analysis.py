@@ -384,6 +384,10 @@ def predict_next(nav, holdings, price_map, fx_df, nnls_weight=None, mae_static=N
             pass
         r = dfet.asof_ret(px, [next_d])[0]
         if np.isnan(r):
+            # 2026-12-11：目标日收盘价为空（台股当日数据未落定等）→ 与「源滞后」同处理：
+            #   **剔除但记账**，让页面显示"数据未到"而不是一根横杠（原来这里是静默 continue，
+            #   结果 021662 的 4 只台股既没进篮子、页面也看不出原因）。
+            stale.append(code)
             continue
         b_static += wgt * r
         contributors.append({"code": code, "weight": wgt, "ret": r, "contrib": wgt * r})
