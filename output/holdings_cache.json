@@ -1,8 +1,9 @@
 {
  "014002|current|": {
-  "ts": "2026-12-07 22:50:35",
+  "ts": "2026-12-10 22:01:07",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -10,70 +11,100 @@
     "code": "AMD",
     "name": "超威半导体",
     "pct": 5.95,
-    "market": "US"
+    "market": "US",
+    "shares": 6.81,
+    "mv": 28042.11,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "MU",
     "name": "美光科技",
     "pct": 5.55,
-    "market": "US"
+    "market": "US",
+    "shares": 3.65,
+    "mv": 26147.85,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 5.35,
-    "market": "US"
+    "market": "US",
+    "shares": 11.0,
+    "mv": 25244.1,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "285A",
     "name": "KIOXIA",
     "pct": 4.93,
-    "market": "JP"
+    "market": "JP",
+    "shares": 30.09,
+    "mv": 23263.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "INTC",
     "name": "英特尔",
     "pct": 4.88,
-    "market": "US"
+    "market": "US",
+    "shares": 28.44,
+    "mv": 23029.6,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "TSM",
     "name": "台积电",
     "pct": 4.85,
-    "market": "US"
+    "market": "US",
+    "shares": 7.45,
+    "mv": 22874.65,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 4.56,
-    "market": "US"
+    "market": "US",
+    "shares": 13.99,
+    "mv": 21518.89,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "005930",
     "name": "三星电子",
     "pct": 4.11,
-    "market": "KR"
+    "market": "KR",
+    "shares": 14.57,
+    "mv": 19395.36,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "MSFT",
     "name": "微软",
     "pct": 4.01,
-    "market": "US"
+    "market": "US",
+    "shares": 5.48,
+    "mv": 18930.29,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "AAPL",
     "name": "苹果",
     "pct": 3.84,
-    "market": "US"
+    "market": "US",
+    "shares": 8.07,
+    "mv": 18100.39,
+    "period_end": "2026-09-30"
    }
   ]
  },
@@ -234,9 +265,10 @@
   ]
  },
  "008254|2026|3": {
-  "ts": "2026-12-04 22:01:19",
+  "ts": "2026-12-10 22:00:51",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -244,77 +276,108 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 8.14,
-    "market": "US"
+    "market": "US",
+    "shares": 13.94,
+    "mv": 21441.98,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "MU",
     "name": "美光科技",
     "pct": 7.35,
-    "market": "US"
+    "market": "US",
+    "shares": 2.7,
+    "mv": 19368.78,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "SNDK",
     "name": "闪迪",
     "pct": 6.67,
-    "market": "US"
+    "market": "US",
+    "shares": 1.5,
+    "mv": 17577.5,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "TSM",
     "name": "台积电",
     "pct": 6.53,
-    "market": "US"
+    "market": "US",
+    "shares": 5.6,
+    "mv": 17205.92,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 4.38,
-    "market": "US"
+    "market": "US",
+    "shares": 2.8,
+    "mv": 11536.74,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "INTC",
     "name": "英特尔",
     "pct": 4.3,
-    "market": "US"
+    "market": "US",
+    "shares": 14.0,
+    "mv": 11336.66,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 4.27,
-    "market": "US"
+    "market": "US",
+    "shares": 2.3,
+    "mv": 11233.57,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 3.85,
-    "market": "US"
+    "market": "US",
+    "shares": 0.83,
+    "mv": 10127.48,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "MSFT",
     "name": "微软",
     "pct": 2.75,
-    "market": "US"
+    "market": "US",
+    "shares": 2.1,
+    "mv": 7254.31,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "MRVL",
     "name": "迈威尔科技",
     "pct": 2.5,
-    "market": "US"
+    "market": "US",
+    "shares": 3.7,
+    "mv": 6584.08,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "008254|current|": {
-  "ts": "2026-12-07 22:50:17",
+  "ts": "2026-12-10 22:00:51",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -322,77 +385,108 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 8.14,
-    "market": "US"
+    "market": "US",
+    "shares": 13.94,
+    "mv": 21441.98,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "MU",
     "name": "美光科技",
     "pct": 7.35,
-    "market": "US"
+    "market": "US",
+    "shares": 2.7,
+    "mv": 19368.78,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "SNDK",
     "name": "闪迪",
     "pct": 6.67,
-    "market": "US"
+    "market": "US",
+    "shares": 1.5,
+    "mv": 17577.5,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "TSM",
     "name": "台积电",
     "pct": 6.53,
-    "market": "US"
+    "market": "US",
+    "shares": 5.6,
+    "mv": 17205.92,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 4.38,
-    "market": "US"
+    "market": "US",
+    "shares": 2.8,
+    "mv": 11536.74,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "INTC",
     "name": "英特尔",
     "pct": 4.3,
-    "market": "US"
+    "market": "US",
+    "shares": 14.0,
+    "mv": 11336.66,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 4.27,
-    "market": "US"
+    "market": "US",
+    "shares": 2.3,
+    "mv": 11233.57,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 3.85,
-    "market": "US"
+    "market": "US",
+    "shares": 0.83,
+    "mv": 10127.48,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "MSFT",
     "name": "微软",
     "pct": 2.75,
-    "market": "US"
+    "market": "US",
+    "shares": 2.1,
+    "mv": 7254.31,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "MRVL",
     "name": "迈威尔科技",
     "pct": 2.5,
-    "market": "US"
+    "market": "US",
+    "shares": 3.7,
+    "mv": 6584.08,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "014002|2026|3": {
-  "ts": "2026-12-07 22:50:35",
+  "ts": "2026-12-10 22:01:06",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -400,77 +494,108 @@
     "code": "AMD",
     "name": "超威半导体",
     "pct": 5.95,
-    "market": "US"
+    "market": "US",
+    "shares": 6.81,
+    "mv": 28042.11,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "MU",
     "name": "美光科技",
     "pct": 5.55,
-    "market": "US"
+    "market": "US",
+    "shares": 3.65,
+    "mv": 26147.85,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 5.35,
-    "market": "US"
+    "market": "US",
+    "shares": 11.0,
+    "mv": 25244.1,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "285A",
     "name": "KIOXIA",
     "pct": 4.93,
-    "market": "JP"
+    "market": "JP",
+    "shares": 30.09,
+    "mv": 23263.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "INTC",
     "name": "英特尔",
     "pct": 4.88,
-    "market": "US"
+    "market": "US",
+    "shares": 28.44,
+    "mv": 23029.6,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "TSM",
     "name": "台积电",
     "pct": 4.85,
-    "market": "US"
+    "market": "US",
+    "shares": 7.45,
+    "mv": 22874.65,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 4.56,
-    "market": "US"
+    "market": "US",
+    "shares": 13.99,
+    "mv": 21518.89,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "005930",
     "name": "三星电子",
     "pct": 4.11,
-    "market": "KR"
+    "market": "KR",
+    "shares": 14.57,
+    "mv": 19395.36,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "MSFT",
     "name": "微软",
     "pct": 4.01,
-    "market": "US"
+    "market": "US",
+    "shares": 5.48,
+    "mv": 18930.29,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "AAPL",
     "name": "苹果",
     "pct": 3.84,
-    "market": "US"
+    "market": "US",
+    "shares": 8.07,
+    "mv": 18100.39,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "015202|2026|3": {
-  "ts": "2026-12-07 22:50:39",
+  "ts": "2026-12-10 22:01:11",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -478,77 +603,108 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 8.41,
-    "market": "US"
+    "market": "US",
+    "shares": 14.29,
+    "mv": 21983.87,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 6.25,
-    "market": "US"
+    "market": "US",
+    "shares": 7.05,
+    "mv": 16334.29,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 5.9,
-    "market": "US"
+    "market": "US",
+    "shares": 4.47,
+    "mv": 15424.04,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "AAPL",
     "name": "苹果",
     "pct": 5.29,
-    "market": "US"
+    "market": "US",
+    "shares": 6.17,
+    "mv": 13835.69,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "MU",
     "name": "美光科技",
     "pct": 5.08,
-    "market": "US"
+    "market": "US",
+    "shares": 1.85,
+    "mv": 13285.55,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 4.46,
-    "market": "US"
+    "market": "US",
+    "shares": 6.95,
+    "mv": 11662.11,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 4.16,
-    "market": "US"
+    "market": "US",
+    "shares": 2.64,
+    "mv": 10877.5,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 3.28,
-    "market": "US"
+    "market": "US",
+    "shares": 1.76,
+    "mv": 8587.82,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "TSM",
     "name": "台积电",
     "pct": 3.28,
-    "market": "US"
+    "market": "US",
+    "shares": 2.79,
+    "mv": 8567.32,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "INTC",
     "name": "英特尔",
     "pct": 2.55,
-    "market": "US"
+    "market": "US",
+    "shares": 8.25,
+    "mv": 6680.53,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "015202|current|": {
-  "ts": "2026-12-07 22:50:39",
+  "ts": "2026-12-10 22:01:12",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -556,77 +712,108 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 8.41,
-    "market": "US"
+    "market": "US",
+    "shares": 14.29,
+    "mv": 21983.87,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 6.25,
-    "market": "US"
+    "market": "US",
+    "shares": 7.05,
+    "mv": 16334.29,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 5.9,
-    "market": "US"
+    "market": "US",
+    "shares": 4.47,
+    "mv": 15424.04,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "AAPL",
     "name": "苹果",
     "pct": 5.29,
-    "market": "US"
+    "market": "US",
+    "shares": 6.17,
+    "mv": 13835.69,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "MU",
     "name": "美光科技",
     "pct": 5.08,
-    "market": "US"
+    "market": "US",
+    "shares": 1.85,
+    "mv": 13285.55,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 4.46,
-    "market": "US"
+    "market": "US",
+    "shares": 6.95,
+    "mv": 11662.11,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 4.16,
-    "market": "US"
+    "market": "US",
+    "shares": 2.64,
+    "mv": 10877.5,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 3.28,
-    "market": "US"
+    "market": "US",
+    "shares": 1.76,
+    "mv": 8587.82,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "TSM",
     "name": "台积电",
     "pct": 3.28,
-    "market": "US"
+    "market": "US",
+    "shares": 2.79,
+    "mv": 8567.32,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "INTC",
     "name": "英特尔",
     "pct": 2.55,
-    "market": "US"
+    "market": "US",
+    "shares": 8.25,
+    "mv": 6680.53,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "016702|2026|3": {
-  "ts": "2026-12-07 22:50:41",
+  "ts": "2026-12-10 22:01:13",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -634,77 +821,108 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 8.63,
-    "market": "US"
+    "market": "US",
+    "shares": 44.57,
+    "mv": 68553.12,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "AAPL",
     "name": "苹果",
     "pct": 7.6,
-    "market": "US"
+    "market": "US",
+    "shares": 26.91,
+    "mv": 60352.8,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 6.07,
-    "market": "US"
+    "market": "US",
+    "shares": 13.95,
+    "mv": 48202.46,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 6.04,
-    "market": "US"
+    "market": "US",
+    "shares": 20.71,
+    "mv": 47989.22,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 5.3,
-    "market": "US"
+    "market": "US",
+    "shares": 25.09,
+    "mv": 42101.78,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 4.97,
-    "market": "US"
+    "market": "US",
+    "shares": 9.58,
+    "mv": 39461.84,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.92,
-    "market": "US"
+    "market": "US",
+    "shares": 5.45,
+    "mv": 39112.02,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 4.9,
-    "market": "US"
+    "market": "US",
+    "shares": 7.97,
+    "mv": 38936.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "INTC",
     "name": "英特尔",
     "pct": 4.87,
-    "market": "US"
+    "market": "US",
+    "shares": 47.78,
+    "mv": 38693.22,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "TSM",
     "name": "台积电",
     "pct": 3.48,
-    "market": "US"
+    "market": "US",
+    "shares": 9.01,
+    "mv": 27671.42,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "016702|current|": {
-  "ts": "2026-12-07 22:50:41",
+  "ts": "2026-12-10 22:01:14",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -712,77 +930,108 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 8.63,
-    "market": "US"
+    "market": "US",
+    "shares": 44.57,
+    "mv": 68553.12,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "AAPL",
     "name": "苹果",
     "pct": 7.6,
-    "market": "US"
+    "market": "US",
+    "shares": 26.91,
+    "mv": 60352.8,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 6.07,
-    "market": "US"
+    "market": "US",
+    "shares": 13.95,
+    "mv": 48202.46,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 6.04,
-    "market": "US"
+    "market": "US",
+    "shares": 20.71,
+    "mv": 47989.22,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 5.3,
-    "market": "US"
+    "market": "US",
+    "shares": 25.09,
+    "mv": 42101.78,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 4.97,
-    "market": "US"
+    "market": "US",
+    "shares": 9.58,
+    "mv": 39461.84,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.92,
-    "market": "US"
+    "market": "US",
+    "shares": 5.45,
+    "mv": 39112.02,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 4.9,
-    "market": "US"
+    "market": "US",
+    "shares": 7.97,
+    "mv": 38936.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "INTC",
     "name": "英特尔",
     "pct": 4.87,
-    "market": "US"
+    "market": "US",
+    "shares": 47.78,
+    "mv": 38693.22,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "TSM",
     "name": "台积电",
     "pct": 3.48,
-    "market": "US"
+    "market": "US",
+    "shares": 9.01,
+    "mv": 27671.42,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "018147|2026|3": {
-  "ts": "2026-12-07 22:50:43",
+  "ts": "2026-12-10 22:01:15",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -790,84 +1039,118 @@
     "code": "TSM",
     "name": "台积电",
     "pct": 9.77,
-    "market": "US"
+    "market": "US",
+    "shares": 37.64,
+    "mv": 115660.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 9.45,
-    "market": "US"
+    "market": "US",
+    "shares": 72.75,
+    "mv": 111894.22,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "000660",
     "name": "SK海力士",
     "pct": 8.92,
-    "market": "KR"
+    "market": "KR",
+    "shares": 11.98,
+    "mv": 105695.96,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "005930",
     "name": "三星电子",
     "pct": 8.49,
-    "market": "KR"
+    "market": "KR",
+    "shares": 75.41,
+    "mv": 100612.77,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "SNDK",
     "name": "闪迪",
     "pct": 7.67,
-    "market": "US"
+    "market": "US",
+    "shares": 7.76,
+    "mv": 90897.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "LITE",
     "name": "Lumentum Holdings Inc",
     "pct": 4.44,
-    "market": "US"
+    "market": "US",
+    "shares": 8.04,
+    "mv": 52614.86,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.21,
-    "market": "US"
+    "market": "US",
+    "shares": 6.95,
+    "mv": 49862.41,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "WDC",
     "name": "西部数据",
     "pct": 4.11,
-    "market": "US"
+    "market": "US",
+    "shares": 15.91,
+    "mv": 48699.39,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 3.57,
-    "market": "US"
+    "market": "US",
+    "shares": 3.47,
+    "mv": 42299.91,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "ASX",
     "name": "日月光半导体",
     "pct": 3.37,
-    "market": "US"
+    "market": "US",
+    "shares": 133.22,
+    "mv": 39891.26,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "3711",
     "name": "日月光投控",
     "pct": 1.02,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 81.35,
+    "mv": 12089.69,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "018147|current|": {
-  "ts": "2026-12-07 22:50:43",
+  "ts": "2026-12-10 22:01:16",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -875,84 +1158,118 @@
     "code": "TSM",
     "name": "台积电",
     "pct": 9.77,
-    "market": "US"
+    "market": "US",
+    "shares": 37.64,
+    "mv": 115660.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 9.45,
-    "market": "US"
+    "market": "US",
+    "shares": 72.75,
+    "mv": 111894.22,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "000660",
     "name": "SK海力士",
     "pct": 8.92,
-    "market": "KR"
+    "market": "KR",
+    "shares": 11.98,
+    "mv": 105695.96,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "005930",
     "name": "三星电子",
     "pct": 8.49,
-    "market": "KR"
+    "market": "KR",
+    "shares": 75.41,
+    "mv": 100612.77,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "SNDK",
     "name": "闪迪",
     "pct": 7.67,
-    "market": "US"
+    "market": "US",
+    "shares": 7.76,
+    "mv": 90897.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "LITE",
     "name": "Lumentum Holdings Inc",
     "pct": 4.44,
-    "market": "US"
+    "market": "US",
+    "shares": 8.04,
+    "mv": 52614.86,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.21,
-    "market": "US"
+    "market": "US",
+    "shares": 6.95,
+    "mv": 49862.41,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "WDC",
     "name": "西部数据",
     "pct": 4.11,
-    "market": "US"
+    "market": "US",
+    "shares": 15.91,
+    "mv": 48699.39,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 3.57,
-    "market": "US"
+    "market": "US",
+    "shares": 3.47,
+    "mv": 42299.91,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "ASX",
     "name": "日月光半导体",
     "pct": 3.37,
-    "market": "US"
+    "market": "US",
+    "shares": 133.22,
+    "mv": 39891.26,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "3711",
     "name": "日月光投控",
     "pct": 1.02,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 81.35,
+    "mv": 12089.69,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "021277|2026|3": {
-  "ts": "2026-12-07 22:50:45",
+  "ts": "2026-12-10 22:01:18",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -960,84 +1277,118 @@
     "code": "AMD",
     "name": "超威半导体",
     "pct": 5.44,
-    "market": "US"
+    "market": "US",
+    "shares": 30.41,
+    "mv": 125291.48,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 4.19,
-    "market": "US"
+    "market": "US",
+    "shares": 7.91,
+    "mv": 96474.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 3.97,
-    "market": "US"
+    "market": "US",
+    "shares": 54.53,
+    "mv": 91496.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 3.73,
-    "market": "US"
+    "market": "US",
+    "shares": 37.45,
+    "mv": 85940.78,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 3.72,
-    "market": "US"
+    "market": "US",
+    "shares": 55.67,
+    "mv": 85629.02,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "LRCX",
     "name": "拉姆研究",
     "pct": 3.5,
-    "market": "US"
+    "market": "US",
+    "shares": 36.46,
+    "mv": 80664.18,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "AAPL",
     "name": "苹果",
     "pct": 3.4,
-    "market": "US"
+    "market": "US",
+    "shares": 34.85,
+    "mv": 78166.32,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "AMAT",
     "name": "应用材料",
     "pct": 3.09,
-    "market": "US"
+    "market": "US",
+    "shares": 20.65,
+    "mv": 71138.48,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "MU",
     "name": "美光科技",
     "pct": 3.03,
-    "market": "US"
+    "market": "US",
+    "shares": 9.72,
+    "mv": 69710.39,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "MSFT",
     "name": "微软",
     "pct": 2.98,
-    "market": "US"
+    "market": "US",
+    "shares": 19.88,
+    "mv": 68685.18,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 0.02,
-    "market": "US"
+    "market": "US",
+    "shares": 0.17,
+    "mv": 401.84,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "021277|current|": {
-  "ts": "2026-12-07 22:50:46",
+  "ts": "2026-12-10 22:01:19",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1045,84 +1396,118 @@
     "code": "AMD",
     "name": "超威半导体",
     "pct": 5.44,
-    "market": "US"
+    "market": "US",
+    "shares": 30.41,
+    "mv": 125291.48,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 4.19,
-    "market": "US"
+    "market": "US",
+    "shares": 7.91,
+    "mv": 96474.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 3.97,
-    "market": "US"
+    "market": "US",
+    "shares": 54.53,
+    "mv": 91496.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 3.73,
-    "market": "US"
+    "market": "US",
+    "shares": 37.45,
+    "mv": 85940.78,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 3.72,
-    "market": "US"
+    "market": "US",
+    "shares": 55.67,
+    "mv": 85629.02,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "LRCX",
     "name": "拉姆研究",
     "pct": 3.5,
-    "market": "US"
+    "market": "US",
+    "shares": 36.46,
+    "mv": 80664.18,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "AAPL",
     "name": "苹果",
     "pct": 3.4,
-    "market": "US"
+    "market": "US",
+    "shares": 34.85,
+    "mv": 78166.32,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "AMAT",
     "name": "应用材料",
     "pct": 3.09,
-    "market": "US"
+    "market": "US",
+    "shares": 20.65,
+    "mv": 71138.48,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "MU",
     "name": "美光科技",
     "pct": 3.03,
-    "market": "US"
+    "market": "US",
+    "shares": 9.72,
+    "mv": 69710.39,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "MSFT",
     "name": "微软",
     "pct": 2.98,
-    "market": "US"
+    "market": "US",
+    "shares": 19.88,
+    "mv": 68685.18,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 0.02,
-    "market": "US"
+    "market": "US",
+    "shares": 0.17,
+    "mv": 401.84,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "021842|2026|3": {
-  "ts": "2026-12-07 22:50:48",
+  "ts": "2026-12-10 22:01:20",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1130,77 +1515,108 @@
     "code": "MU",
     "name": "美光科技",
     "pct": 7.62,
-    "market": "US"
+    "market": "US",
+    "shares": 9.6,
+    "mv": 68830.91,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "INTC",
     "name": "英特尔",
     "pct": 7.09,
-    "market": "US"
+    "market": "US",
+    "shares": 79.18,
+    "mv": 64112.83,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "TSM",
     "name": "台积电",
     "pct": 7.0,
-    "market": "US"
+    "market": "US",
+    "shares": 20.59,
+    "mv": 63250.18,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 5.26,
-    "market": "US"
+    "market": "US",
+    "shares": 20.7,
+    "mv": 47499.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "MSFT",
     "name": "微软",
     "pct": 5.05,
-    "market": "US"
+    "market": "US",
+    "shares": 13.2,
+    "mv": 45610.6,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "MKSI",
     "name": "MKS Inc",
     "pct": 4.43,
-    "market": "US"
+    "market": "US",
+    "shares": 22.4,
+    "mv": 40030.29,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "GLW",
     "name": "康宁",
     "pct": 4.38,
-    "market": "US"
+    "market": "US",
+    "shares": 38.23,
+    "mv": 39587.67,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 4.18,
-    "market": "US"
+    "market": "US",
+    "shares": 24.57,
+    "mv": 37794.64,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "LRCX",
     "name": "拉姆研究",
     "pct": 4.14,
-    "market": "US"
+    "market": "US",
+    "shares": 16.9,
+    "mv": 37401.57,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "LITE",
     "name": "Lumentum Holdings Inc",
     "pct": 3.97,
-    "market": "US"
+    "market": "US",
+    "shares": 5.48,
+    "mv": 35871.15,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "021842|current|": {
-  "ts": "2026-12-07 22:50:49",
+  "ts": "2026-12-10 22:01:22",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1208,70 +1624,100 @@
     "code": "MU",
     "name": "美光科技",
     "pct": 7.62,
-    "market": "US"
+    "market": "US",
+    "shares": 9.6,
+    "mv": 68830.91,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "INTC",
     "name": "英特尔",
     "pct": 7.09,
-    "market": "US"
+    "market": "US",
+    "shares": 79.18,
+    "mv": 64112.83,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "TSM",
     "name": "台积电",
     "pct": 7.0,
-    "market": "US"
+    "market": "US",
+    "shares": 20.59,
+    "mv": 63250.18,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 5.26,
-    "market": "US"
+    "market": "US",
+    "shares": 20.7,
+    "mv": 47499.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "MSFT",
     "name": "微软",
     "pct": 5.05,
-    "market": "US"
+    "market": "US",
+    "shares": 13.2,
+    "mv": 45610.6,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "MKSI",
     "name": "MKS Inc",
     "pct": 4.43,
-    "market": "US"
+    "market": "US",
+    "shares": 22.4,
+    "mv": 40030.29,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "GLW",
     "name": "康宁",
     "pct": 4.38,
-    "market": "US"
+    "market": "US",
+    "shares": 38.23,
+    "mv": 39587.67,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 4.18,
-    "market": "US"
+    "market": "US",
+    "shares": 24.57,
+    "mv": 37794.64,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "LRCX",
     "name": "拉姆研究",
     "pct": 4.14,
-    "market": "US"
+    "market": "US",
+    "shares": 16.9,
+    "mv": 37401.57,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "LITE",
     "name": "Lumentum Holdings Inc",
     "pct": 3.97,
-    "market": "US"
+    "market": "US",
+    "shares": 5.48,
+    "mv": 35871.15,
+    "period_end": "2026-09-30"
    }
   ]
  },
@@ -1570,9 +2016,10 @@
   ]
  },
  "022184|2026|3": {
-  "ts": "2026-12-07 22:50:50",
+  "ts": "2026-12-10 22:01:23",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1580,77 +2027,108 @@
     "code": "00522",
     "name": "ASMPT",
     "pct": 9.31,
-    "market": "HK"
+    "market": "HK",
+    "shares": 700.0,
+    "mv": 96143.04,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "005930",
     "name": "三星电子",
     "pct": 8.4,
-    "market": "KR"
+    "market": "KR",
+    "shares": 65.0,
+    "mv": 86720.42,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "000660",
     "name": "SK海力士",
     "pct": 7.69,
-    "market": "KR"
+    "market": "KR",
+    "shares": 9.0,
+    "mv": 79423.54,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "TSM",
     "name": "台积电",
     "pct": 7.14,
-    "market": "US"
+    "market": "US",
+    "shares": 24.0,
+    "mv": 73739.65,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "688825",
     "name": "长鑫科技",
     "pct": 6.85,
-    "market": "CN"
+    "market": "CN",
+    "shares": 1300.0,
+    "mv": 70750.47,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 5.96,
-    "market": "US"
+    "market": "US",
+    "shares": 40.0,
+    "mv": 61526.49,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 5.47,
-    "market": "US"
+    "market": "US",
+    "shares": 24.4,
+    "mv": 56544.88,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "STX",
     "name": "希捷科技",
     "pct": 5.23,
-    "market": "US"
+    "market": "US",
+    "shares": 8.7,
+    "mv": 54044.85,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "WDC",
     "name": "西部数据",
     "pct": 5.1,
-    "market": "US"
+    "market": "US",
+    "shares": 17.2,
+    "mv": 52646.34,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "COHR",
     "name": "Coherent Corp",
     "pct": 5.05,
-    "market": "US"
+    "market": "US",
+    "shares": 26.9,
+    "mv": 52143.74,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "022184|current|": {
-  "ts": "2026-12-02 22:01:25",
+  "ts": "2026-12-10 22:01:24",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1658,77 +2136,108 @@
     "code": "00522",
     "name": "ASMPT",
     "pct": 9.31,
-    "market": "HK"
+    "market": "HK",
+    "shares": 700.0,
+    "mv": 96143.04,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "005930",
     "name": "三星电子",
     "pct": 8.4,
-    "market": "KR"
+    "market": "KR",
+    "shares": 65.0,
+    "mv": 86720.42,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "000660",
     "name": "SK海力士",
     "pct": 7.69,
-    "market": "KR"
+    "market": "KR",
+    "shares": 9.0,
+    "mv": 79423.54,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "TSM",
     "name": "台积电",
     "pct": 7.14,
-    "market": "US"
+    "market": "US",
+    "shares": 24.0,
+    "mv": 73739.65,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "688825",
     "name": "长鑫科技",
     "pct": 6.85,
-    "market": "CN"
+    "market": "CN",
+    "shares": 1300.0,
+    "mv": 70750.47,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 5.96,
-    "market": "US"
+    "market": "US",
+    "shares": 40.0,
+    "mv": 61526.49,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 5.47,
-    "market": "US"
+    "market": "US",
+    "shares": 24.4,
+    "mv": 56544.88,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "STX",
     "name": "希捷科技",
     "pct": 5.23,
-    "market": "US"
+    "market": "US",
+    "shares": 8.7,
+    "mv": 54044.85,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "WDC",
     "name": "西部数据",
     "pct": 5.1,
-    "market": "US"
+    "market": "US",
+    "shares": 17.2,
+    "mv": 52646.34,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "COHR",
     "name": "Coherent Corp",
     "pct": 5.05,
-    "market": "US"
+    "market": "US",
+    "shares": 26.9,
+    "mv": 52143.74,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "080006|2026|3": {
-  "ts": "2026-12-02 22:01:29",
+  "ts": "2026-12-10 22:01:28",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1736,84 +2245,118 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 7.16,
-    "market": "US"
+    "market": "US",
+    "shares": 3.06,
+    "mv": 4703.24,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "AAPL",
     "name": "苹果",
     "pct": 6.33,
-    "market": "US"
+    "market": "US",
+    "shares": 1.85,
+    "mv": 4156.81,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 4.98,
-    "market": "US"
+    "market": "US",
+    "shares": 0.95,
+    "mv": 3271.35,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.33,
-    "market": "US"
+    "market": "US",
+    "shares": 0.4,
+    "mv": 2847.93,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 3.6,
-    "market": "US"
+    "market": "US",
+    "shares": 0.57,
+    "mv": 2365.03,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 3.51,
-    "market": "US"
+    "market": "US",
+    "shares": 1.38,
+    "mv": 2309.0,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 2.8,
-    "market": "US"
+    "market": "US",
+    "shares": 0.38,
+    "mv": 1841.33,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 2.64,
-    "market": "US"
+    "market": "US",
+    "shares": 0.75,
+    "mv": 1734.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 2.49,
-    "market": "US"
+    "market": "US",
+    "shares": 0.71,
+    "mv": 1634.9,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "TSLA",
     "name": "特斯拉",
     "pct": 2.42,
-    "market": "US"
+    "market": "US",
+    "shares": 0.67,
+    "mv": 1591.05,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "SPCX",
     "name": "SpaceX",
     "pct": 2.33,
-    "market": "US"
+    "market": "US",
+    "shares": 1.5,
+    "mv": 1528.15,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "080006|current|": {
-  "ts": "2026-12-02 22:01:30",
+  "ts": "2026-12-10 22:01:29",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1821,84 +2364,118 @@
     "code": "NVDA",
     "name": "英伟达",
     "pct": 7.16,
-    "market": "US"
+    "market": "US",
+    "shares": 3.06,
+    "mv": 4703.24,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "AAPL",
     "name": "苹果",
     "pct": 6.33,
-    "market": "US"
+    "market": "US",
+    "shares": 1.85,
+    "mv": 4156.81,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 4.98,
-    "market": "US"
+    "market": "US",
+    "shares": 0.95,
+    "mv": 3271.35,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.33,
-    "market": "US"
+    "market": "US",
+    "shares": 0.4,
+    "mv": 2847.93,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 3.6,
-    "market": "US"
+    "market": "US",
+    "shares": 0.57,
+    "mv": 2365.03,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "AMZN",
     "name": "亚马逊",
     "pct": 3.51,
-    "market": "US"
+    "market": "US",
+    "shares": 1.38,
+    "mv": 2309.0,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 2.8,
-    "market": "US"
+    "market": "US",
+    "shares": 0.38,
+    "mv": 1841.33,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 2.64,
-    "market": "US"
+    "market": "US",
+    "shares": 0.75,
+    "mv": 1734.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 2.49,
-    "market": "US"
+    "market": "US",
+    "shares": 0.71,
+    "mv": 1634.9,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "TSLA",
     "name": "特斯拉",
     "pct": 2.42,
-    "market": "US"
+    "market": "US",
+    "shares": 0.67,
+    "mv": 1591.05,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "SPCX",
     "name": "SpaceX",
     "pct": 2.33,
-    "market": "US"
+    "market": "US",
+    "shares": 1.5,
+    "mv": 1528.15,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "024239|2026|3": {
-  "ts": "2026-12-07 22:50:56",
+  "ts": "2026-12-10 22:01:31",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1906,77 +2483,108 @@
     "code": "INTC",
     "name": "英特尔",
     "pct": 2.44,
-    "market": "US"
+    "market": "US",
+    "shares": 29.44,
+    "mv": 23835.32,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 2.37,
-    "market": "US"
+    "market": "US",
+    "shares": 5.6,
+    "mv": 23071.01,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "ASX",
     "name": "日月光半导体",
     "pct": 2.37,
-    "market": "US"
+    "market": "US",
+    "shares": 77.03,
+    "mv": 23064.89,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "MRVL",
     "name": "迈威尔科技",
     "pct": 2.35,
-    "market": "US"
+    "market": "US",
+    "shares": 12.89,
+    "mv": 22944.27,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "LITE",
     "name": "Lumentum Holdings Inc",
     "pct": 2.29,
-    "market": "US"
+    "market": "US",
+    "shares": 3.41,
+    "mv": 22291.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "MU",
     "name": "美光科技",
     "pct": 2.27,
-    "market": "US"
+    "market": "US",
+    "shares": 3.08,
+    "mv": 22117.0,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "SNDK",
     "name": "闪迪",
     "pct": 2.24,
-    "market": "US"
+    "market": "US",
+    "shares": 1.87,
+    "mv": 21882.82,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "TSM",
     "name": "台积电",
     "pct": 2.18,
-    "market": "US"
+    "market": "US",
+    "shares": 6.91,
+    "mv": 21219.81,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 2.13,
-    "market": "US"
+    "market": "US",
+    "shares": 13.47,
+    "mv": 20726.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "COHR",
     "name": "Coherent Corp",
     "pct": 2.1,
-    "market": "US"
+    "market": "US",
+    "shares": 10.54,
+    "mv": 20433.18,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "024239|current|": {
-  "ts": "2026-12-07 22:50:56",
+  "ts": "2026-12-10 22:01:32",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -1984,77 +2592,108 @@
     "code": "INTC",
     "name": "英特尔",
     "pct": 2.44,
-    "market": "US"
+    "market": "US",
+    "shares": 29.44,
+    "mv": 23835.32,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 2.37,
-    "market": "US"
+    "market": "US",
+    "shares": 5.6,
+    "mv": 23071.01,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "ASX",
     "name": "日月光半导体",
     "pct": 2.37,
-    "market": "US"
+    "market": "US",
+    "shares": 77.03,
+    "mv": 23064.89,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "MRVL",
     "name": "迈威尔科技",
     "pct": 2.35,
-    "market": "US"
+    "market": "US",
+    "shares": 12.89,
+    "mv": 22944.27,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "LITE",
     "name": "Lumentum Holdings Inc",
     "pct": 2.29,
-    "market": "US"
+    "market": "US",
+    "shares": 3.41,
+    "mv": 22291.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "MU",
     "name": "美光科技",
     "pct": 2.27,
-    "market": "US"
+    "market": "US",
+    "shares": 3.08,
+    "mv": 22117.0,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "SNDK",
     "name": "闪迪",
     "pct": 2.24,
-    "market": "US"
+    "market": "US",
+    "shares": 1.87,
+    "mv": 21882.82,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "TSM",
     "name": "台积电",
     "pct": 2.18,
-    "market": "US"
+    "market": "US",
+    "shares": 6.91,
+    "mv": 21219.81,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 2.13,
-    "market": "US"
+    "market": "US",
+    "shares": 13.47,
+    "mv": 20726.58,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "COHR",
     "name": "Coherent Corp",
     "pct": 2.1,
-    "market": "US"
+    "market": "US",
+    "shares": 10.54,
+    "mv": 20433.18,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "159509|2026|3": {
-  "ts": "2026-12-07 22:50:57",
+  "ts": "2026-12-10 22:01:33",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -2062,84 +2701,118 @@
     "code": "AAPL",
     "name": "苹果",
     "pct": 13.05,
-    "market": "US"
+    "market": "US",
+    "shares": 93.57,
+    "mv": 209859.76,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 12.7,
-    "market": "US"
+    "market": "US",
+    "shares": 132.76,
+    "mv": 204201.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 12.16,
-    "market": "US"
+    "market": "US",
+    "shares": 56.6,
+    "mv": 195523.31,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 6.68,
-    "market": "US"
+    "market": "US",
+    "shares": 21.99,
+    "mv": 107395.84,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 6.46,
-    "market": "US"
+    "market": "US",
+    "shares": 44.83,
+    "mv": 103878.05,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 6.03,
-    "market": "US"
+    "market": "US",
+    "shares": 42.23,
+    "mv": 96918.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "AVGO",
     "name": "博通",
     "pct": 5.29,
-    "market": "US"
+    "market": "US",
+    "shares": 35.99,
+    "mv": 85126.43,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.82,
-    "market": "US"
+    "market": "US",
+    "shares": 10.82,
+    "mv": 77600.66,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 3.97,
-    "market": "US"
+    "market": "US",
+    "shares": 15.51,
+    "mv": 63904.07,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "INTC",
     "name": "英特尔",
     "pct": 2.48,
-    "market": "US"
+    "market": "US",
+    "shares": 49.31,
+    "mv": 39932.88,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "PLTR",
     "name": "Palantir Technologies Inc-A",
     "pct": 1.8,
-    "market": "US"
+    "market": "US",
+    "shares": 23.0,
+    "mv": 28972.76,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "159509|current|": {
-  "ts": "2026-12-07 22:50:58",
+  "ts": "2026-12-10 22:01:34",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -2147,84 +2820,118 @@
     "code": "AAPL",
     "name": "苹果",
     "pct": 13.05,
-    "market": "US"
+    "market": "US",
+    "shares": 93.57,
+    "mv": 209859.76,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "NVDA",
     "name": "英伟达",
     "pct": 12.7,
-    "market": "US"
+    "market": "US",
+    "shares": 132.76,
+    "mv": 204201.94,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "MSFT",
     "name": "微软",
     "pct": 12.16,
-    "market": "US"
+    "market": "US",
+    "shares": 56.6,
+    "mv": 195523.31,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "META",
     "name": "Meta Platforms Inc-A",
     "pct": 6.68,
-    "market": "US"
+    "market": "US",
+    "shares": 21.99,
+    "mv": 107395.84,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "GOOGL",
     "name": "谷歌-A",
     "pct": 6.46,
-    "market": "US"
+    "market": "US",
+    "shares": 44.83,
+    "mv": 103878.05,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "GOOG",
     "name": "谷歌-C",
     "pct": 6.03,
-    "market": "US"
+    "market": "US",
+    "shares": 42.23,
+    "mv": 96918.52,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "AVGO",
     "name": "博通",
     "pct": 5.29,
-    "market": "US"
+    "market": "US",
+    "shares": 35.99,
+    "mv": 85126.43,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "MU",
     "name": "美光科技",
     "pct": 4.82,
-    "market": "US"
+    "market": "US",
+    "shares": 10.82,
+    "mv": 77600.66,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 3.97,
-    "market": "US"
+    "market": "US",
+    "shares": 15.51,
+    "mv": 63904.07,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "INTC",
     "name": "英特尔",
     "pct": 2.48,
-    "market": "US"
+    "market": "US",
+    "shares": 49.31,
+    "mv": 39932.88,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "PLTR",
     "name": "Palantir Technologies Inc-A",
     "pct": 1.8,
-    "market": "US"
+    "market": "US",
+    "shares": 23.0,
+    "mv": 28972.76,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "021662|2026|3": {
-  "ts": "2026-12-07 22:50:59",
+  "ts": "2026-12-10 22:01:36",
   "year": 2026,
   "month": 3,
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -2232,84 +2939,118 @@
     "code": "000660",
     "name": "SK海力士",
     "pct": 6.92,
-    "market": "KR"
+    "market": "KR",
+    "shares": 2.88,
+    "mv": 25392.31,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "005930",
     "name": "三星电子",
     "pct": 6.85,
-    "market": "KR"
+    "market": "KR",
+    "shares": 18.89,
+    "mv": 25141.16,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "TSM",
     "name": "台积电",
     "pct": 6.18,
-    "market": "US"
+    "market": "US",
+    "shares": 7.38,
+    "mv": 22679.24,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "009150",
     "name": "Samsung Electro-Mechanics",
     "pct": 4.05,
-    "market": "CN"
+    "market": "KR",
+    "shares": 1.98,
+    "mv": 14852.45,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "2308",
     "name": "台达电",
     "pct": 3.9,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 35.8,
+    "mv": 14303.66,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 2.93,
-    "market": "US"
+    "market": "US",
+    "shares": 0.88,
+    "mv": 10737.57,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "2330",
     "name": "台积电",
     "pct": 2.69,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 18.8,
+    "mv": 9856.25,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 2.67,
-    "market": "US"
+    "market": "US",
+    "shares": 2.38,
+    "mv": 9806.23,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "3037",
     "name": "欣兴",
     "pct": 2.63,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 38.8,
+    "mv": 9637.67,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "2454",
     "name": "联发科",
     "pct": 2.49,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 8.8,
+    "mv": 9152.72,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "00700",
     "name": "腾讯控股",
     "pct": 2.41,
-    "market": "HK"
+    "market": "HK",
+    "shares": 23.88,
+    "mv": 8835.1,
+    "period_end": "2026-09-30"
    }
   ]
  },
  "021662|current|": {
-  "ts": "2026-12-07 22:51:00",
+  "ts": "2026-12-10 22:01:36",
   "year": "",
   "month": "",
+  "v": 3,
   "period": "2026Q3",
   "holdings": [
    {
@@ -2317,77 +3058,110 @@
     "code": "000660",
     "name": "SK海力士",
     "pct": 6.92,
-    "market": "KR"
+    "market": "KR",
+    "shares": 2.88,
+    "mv": 25392.31,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 2,
     "code": "005930",
     "name": "三星电子",
     "pct": 6.85,
-    "market": "KR"
+    "market": "KR",
+    "shares": 18.89,
+    "mv": 25141.16,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 3,
     "code": "TSM",
     "name": "台积电",
     "pct": 6.18,
-    "market": "US"
+    "market": "US",
+    "shares": 7.38,
+    "mv": 22679.24,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 4,
     "code": "009150",
     "name": "Samsung Electro-Mechanics",
     "pct": 4.05,
-    "market": "CN"
+    "market": "KR",
+    "shares": 1.98,
+    "mv": 14852.45,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 5,
     "code": "2308",
     "name": "台达电",
     "pct": 3.9,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 35.8,
+    "mv": 14303.66,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 6,
     "code": "ASML",
     "name": "阿斯麦",
     "pct": 2.93,
-    "market": "US"
+    "market": "US",
+    "shares": 0.88,
+    "mv": 10737.57,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 7,
     "code": "2330",
     "name": "台积电",
     "pct": 2.69,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 18.8,
+    "mv": 9856.25,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 8,
     "code": "AMD",
     "name": "超威半导体",
     "pct": 2.67,
-    "market": "US"
+    "market": "US",
+    "shares": 2.38,
+    "mv": 9806.23,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 9,
     "code": "3037",
     "name": "欣兴",
     "pct": 2.63,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 38.8,
+    "mv": 9637.67,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 10,
     "code": "2454",
     "name": "联发科",
     "pct": 2.49,
-    "market": "SKIP"
+    "market": "TW",
+    "shares": 8.8,
+    "mv": 9152.72,
+    "period_end": "2026-09-30"
    },
    {
     "seq": 11,
     "code": "00700",
     "name": "腾讯控股",
     "pct": 2.41,
-    "market": "HK"
+    "market": "HK",
+    "shares": 23.88,
+    "mv": 8835.1,
+    "period_end": "2026-09-30"
    }
   ]
  }
