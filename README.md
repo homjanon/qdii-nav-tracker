@@ -507,3 +507,25 @@ ValueError: The truth value of a DataFrame is ambiguous. Use a.empty, a.item(), 
 > 等于把判定逻辑的版本一起冻结；② 缓存条目必须带**结构版本号**，改解析器就 +1，否则旧数据结构会一直命中；
 > ③ 排查"改了代码却没生效"时，先看日志里是 `live` 还是 `cache`——这次答案就明写在 `当期=缓存复用` 这五个字里。
 
+
+### 21. CI 是 Python 3.11：f-string 表达式里不能有反斜杠，`ast.parse(feature_version=11)` 抓不到（2026-12-16）
+
+**现象**：12-15 页面改版推送后，12-16 06:00 自动运行在 `Render static HTML` 步骤退出码 1：
+`SyntaxError: f-string expression part cannot include a backslash`（`render_html.py:816`，导航链接的
+`{" class=\'on\'" if i == 0 else ""}`）。分析正常跑完（55.7s）报告已在 runner 落盘，
+但 Render 失败 → `Commit outputs` 被跳过，**当日 output 与页面都没更新**。
+
+**为什么本地校验没拦住**：本机只有 Python 3.13，`ast.parse(src, feature_version=(3, 11))`
+只切换语法版本规则，**不会回退 PEP 701 对 f-string 的放宽**（3.12+ 允许反斜杠、同类引号嵌套）。
+实测 `ast.parse("x = f'{\" class=\\'on\\'\"}'", feature_version=(3, 11))` 直接 PASS，CI 3.11 却报错。
+
+**修法**：导航链接改成先算 `_on = ' class="on"' if i == 0 else ""`，再用 `f'<a href="#{_k}"{_on}>{_v}</a>'`；
+全文件 grep 反斜杠，只剩普通字符串里的 `"\n".join(...)`。
+
+**以后改 `render_html.py` 的检查清单（本地无 3.11 时）**：
+1. `grep -n '\\' scripts/render_html.py`：确认无反斜杠落在 f-string 的 `{}` 内
+2. f-string 的 `{}` 内**只放变量/函数调用**，带引号的条件表达式先赋临时变量（如 `_on`）
+3. `feature_version=(3,11)` 只能当辅助；推送前最好用真实 Python 3.11 跑一次 `py_compile` / 最小渲染
+
+> **通用教训**：CI 与本机 Python 版本不一致时，"本机语法过了"不等于"CI 会过"；`feature_version` 不是解释器模拟器。
+> Render 失败会连带跳过 Commit（与踩坑 8 同款后果），**渲染步骤不是"失败了也无所谓"的收尾**。
