@@ -6,9 +6,15 @@
   --json      output/daily_report.json（最新结果）
   --history   output/predictions.jsonl（累积预测历史，含已回填的 actual）
   --out       生成的 HTML 路径（如 docs/index.html）
+  --holdings-full  output/holdings_full.json（全部持仓档案，可选）
 
 输出：自包含 index.html（内联 CSS + Chart.js CDN），可直接由 GitHub Pages 发布。
-区块：顶部标题 → 今晚净值预测（核心）→ 历史预测验证 → 美股含量总览（图表）→ 持仓质量表 → 疑似调仓
+页面（2026-12-15 C 方向 v3 改版）：
+  顶部标题（日期/持仓期次）→ 吸顶章节导航 →
+  今晚净值预测 → 历史预测验证 → 美股含量 → 近30日涨跌幅 → 持仓质量 →
+  持仓与调仓（疑似调仓 + 全部持仓档案合并：基金切换 + 内嵌折叠全持仓）→ 口径与方法论
+⚠️ CI 用 Python 3.11：f-string 表达式内不要嵌套同类引号 / 反斜杠
+⚠️ 渲染失败不得影响已落盘的报告：main 中只做读文件 + render，异常继续抛出以便 CI 发现
 """
 import argparse, json, os, html
 import datetime
@@ -35,51 +41,143 @@ def _load_fund_names():
 
 FUND_NAMES = _load_fund_names()
 
-CSS = """
-:root{--bg:#f3f5f9;--card:#fff;--ink:#1f2937;--sub:#64748b;--line:#e5eaf1;
---accent:#2563eb;--up:#dc2626;--down:#16a34a;--warn:#d97706;
---shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);}
+CSS = r"""
+:root{
+  --bg:#f5f6f8;--panel:#fff;--ink:#15181c;--sub:#5b6470;--muted:#8b94a0;
+  --line:#e3e6ea;--line2:#eef0f3;--up:#c92a2a;--dn:#1e7a52;--acc:#2563eb;--warn:#b45309;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-background:var(--bg);color:var(--ink);line-height:1.6;padding:28px 16px;-webkit-font-smoothing:antialiased;}
-.wrap{max-width:960px;margin:0 auto;}
-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
-h1{font-size:22px;font-weight:800;letter-spacing:-.3px;}
-.sub{color:var(--sub);font-size:13px;}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;
-box-shadow:var(--shadow);margin-bottom:18px;}
-.card h2{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
-.ndx-badge{font-size:11px;font-weight:600;margin-left:auto;padding:3px 10px;border-radius:99px;background:#f8fafc;border:1px solid var(--line);color:var(--sub);display:flex;align-items:center;gap:5px;}
-.ndx-badge b{color:var(--ink);font-size:12px;}
-.ndx-badge.dq-warn{background:#fff7ed;border-color:#fed7aa;color:#c2410c;}
-.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef2ff;color:var(--accent);}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
-.fund-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fafbfe;}
-.fund-card .fname{font-size:13px;font-weight:600;color:var(--ink);}
-.fund-card .fcode{font-size:11px;color:var(--sub);margin-top:1px;}
-.fund-card .pred{font-size:26px;font-weight:800;margin:8px 0 2px;letter-spacing:-.5px;}
-.fund-card .meta{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line);}
-.fund-card .purchase{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);}
-.fund-card .purchase .amt{font-weight:700;color:var(--blue);}
-.fund-card .purchase .amt.paused{color:var(--sub);text-decoration:line-through;}
-.up{color:var(--up);} .down{color:var(--down);}
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px;}
-.stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-align:center;}
-.stat .num{font-size:24px;font-weight:800;}
-.stat .lbl{font-size:12px;color:var(--sub);margin-top:2px;}
-table{width:100%;border-collapse:collapse;font-size:13px;}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;}
-th:first-child,td:first-child{text-align:left;}
-th{color:var(--sub);font-weight:600;font-size:12px;background:#f8fafc;}
-tr:hover td{background:#f8fafc;}
-.ok{color:var(--down);font-weight:700;} .no{color:var(--up);font-weight:700;}
-.legend{display:flex;gap:16px;font-size:12px;color:var(--sub);margin-bottom:8px;}
-.legend span{display:flex;align-items:center;gap:5px;}
-.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;}
-details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fafbfe;}
-summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);}
-.chart-box{position:relative;width:100%;height:320px;}
-@media(max-width:640px){.fund-card .pred{font-size:22px;}}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 24px 56px}
+.mono{font-family:var(--mono);font-size:12px;color:var(--sub)}
+.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+.up{color:var(--up)} .dn{color:var(--dn)} .ok{color:var(--dn);font-weight:650} .no{color:var(--up);font-weight:650}
+.sub{font-size:12px;color:var(--sub)}
+/* 顶部 + 导航 */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:14px}
+.top h1{font-size:20px;font-weight:750;letter-spacing:-.01em}
+.top .r{display:flex;gap:20px;align-items:baseline;font-size:12px;color:var(--muted)}
+.top .r b{font-family:var(--mono);color:var(--sub);font-weight:600;font-size:12.5px}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:24px;margin:0 -24px 4px;padding:10px 24px;
+  background:rgba(245,246,248,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  font-size:13px;overflow-x:auto}
+.tabs a{color:var(--sub);text-decoration:none;white-space:nowrap;padding:1px 0;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+/* 板块标题 */
+section{scroll-margin-top:54px}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 10px}
+.ph h2{font-size:15px;font-weight:700;letter-spacing:-.005em}
+.ph .meta{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.ndx b{font-family:var(--mono);font-weight:650}
+.dqbadge{font-size:12px;font-weight:600;color:var(--warn);background:#fff7ed;border:1px solid #fed7aa;padding:0 7px;border-radius:99px}
+.lead{font-size:13px;color:#3a4557;margin:0 0 12px}
+.lead b{font-weight:650}
+.provb{border:1px solid #fcd9a8;background:#fffbeb;border-radius:8px;padding:10px 14px;font-size:13px;margin:10px 0 4px;color:#7c2d12}
+.provb .provt{font-weight:700;color:#92400e}
+/* 卡片 */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fund{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 15px 10px;display:flex;flex-direction:column}
+.fund:hover{border-color:#cfd6de}
+.fh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.fn{font-size:13.5px;font-weight:650}
+.fc{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:4px}
+.spk{display:block;flex:none}
+.ftag{display:flex;gap:6px;align-items:center;margin-top:8px;min-height:19px;flex-wrap:wrap}
+.pill,.st{font-size:12px;font-weight:600;padding:0 7px;border-radius:4px;line-height:1.65}
+.st-done{background:#f0fdf4;color:#166534}
+.flag{font-size:12px;color:var(--warn)}
+.cnote{font-size:12px;color:var(--muted)}
+.fp{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:4px}
+.fch{font-size:12px;color:var(--sub);margin-top:1px}
+.fnv{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub);margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.fnv b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.fver{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:7px}
+.fver b{font-variant-numeric:tabular-nums}
+.fpur{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--sub);padding-top:8px;border-top:1px dashed var(--line);margin-top:8px}
+.amt{font-size:13px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.amt.paused{color:var(--sub);text-decoration:line-through}
+/* 面板 */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px 16px;margin-top:14px}
+.panel .ph{margin:0 0 10px}
+.panel .ph h2{font-size:14px}
+/* 表格 */
+table{border-collapse:collapse;width:100%}
+th{color:var(--muted);font-weight:600;font-size:12px;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:hover td{background:#fafbfc}
+th.num{text-align:right} th.c{text-align:center}
+.c{text-align:center}
+.fnm{font-weight:600}
+/* 验证 */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:4px 0 14px}
+.sv{background:#f8f9fb;border:1px solid var(--line2);border-radius:6px;padding:9px 10px;text-align:center}
+.sv .n{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.25;font-family:var(--mono)}
+.sv .k{font-size:12px;color:var(--sub);line-height:1.4}
+.vmore{margin-top:10px;text-align:center}
+.vmore button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--acc);border-radius:6px;padding:5px 18px;font-size:12.5px}
+.vmore button:hover{background:#f5f8ff}
+.vtab td.c{width:52px}
+/* 图表 */
+.chart{position:relative;height:310px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:0 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend .dot{border-radius:99px}
+.note{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.7}
+/* 质量表 */
+.qn{font-weight:650}
+.qc{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.qcov{font-size:12px;color:var(--sub);font-weight:400}
+.qcov.covwarn{color:var(--warn)}
+/* 持仓与调仓 */
+.ftabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ftab{cursor:pointer;border:1px solid var(--line);background:#fff;color:#3a4557;border-radius:6px;padding:4px 9px;font-size:12.5px;
+  display:inline-flex;align-items:center;gap:5px;font-family:var(--sans)}
+.ftab:hover{border-color:#c2ccd8}
+.ftab em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--warn);font-weight:700}
+.ftab.on{background:#1c232b;border-color:#1c232b;color:#fff}
+.ftab.on em{color:#f6c177}
+.fpane{display:none}
+.fpane.on{display:block}
+.pmeta{font-size:12.5px;color:var(--sub);margin:2px 0 8px}
+.pmeta b{color:var(--ink);font-weight:650}
+.warn-n{color:var(--warn)}
+table.adj{table-layout:fixed;margin-bottom:10px}
+table.adj th,table.adj td{padding:6px 8px;font-size:12.5px}
+table.adj td.wname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fulldet{border-top:1px solid var(--line2);margin-top:2px}
+.fulldet summary{cursor:pointer;padding:10px 2px;font-size:12.5px;color:#3a4557;list-style:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.fulldet summary::-webkit-details-marker{display:none}
+.fulldet summary::before{content:"＋";color:var(--muted);font-size:12px;width:12px}
+.fulldet[open] summary::before{content:"－"}
+.fulldet summary b{font-weight:650;font-size:13px}
+.fulldet summary:hover b{color:var(--acc)}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;padding:4px 0 10px}
+.hrow{display:grid;grid-template-columns:26px 58px minmax(0,1fr) 58px;gap:6px;align-items:baseline;
+  padding:3px 0;border-bottom:1px solid #f2f4f7;font-size:12.5px}
+.hrow.hh{color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+.hrow .hn{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.hrow .hc{font-family:var(--mono);font-size:12px;color:#475569}
+.hrow .hname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 口径与方法论 */
+.cal{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+.cal summary{cursor:pointer;font-size:13px;color:var(--sub);list-style:none}
+.cal summary::-webkit-details-marker{display:none}
+.cal summary::before{content:"＋ ";color:var(--muted)}
+.cal[open] summary::before{content:"－ "}
+.cal .c{max-width:88ch;font-size:13px;color:var(--sub);line-height:1.85;margin-top:10px;text-align:left}
+.cal .c p{margin:0 0 6px}
+.cal .c b{color:#3a4557;font-weight:650}
+footer{margin-top:22px;text-align:center;font-size:12px;color:var(--muted)}
+@media(max-width:1000px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 """
 
 def fmt_pct(v, digits=2):
@@ -98,7 +196,7 @@ def fmt_pp(v, digits=2):
 def pred_color(v):
     if v is None:
         return ""
-    return "up" if v > 0 else ("down" if v < 0 else "")
+    return "up" if v > 0 else ("dn" if v < 0 else "")
 
 def _as_bool(v):
     """安全布尔转换：兼容 JSON 里的原生 bool 和字符串 'True'/'False'
@@ -109,6 +207,25 @@ def _as_bool(v):
 
 def esc(s):
     return html.escape(str(s))
+
+def fmt_nav(v):
+    try:
+        return f"{float(v):.4f}"
+    except Exception:
+        return "-"
+
+def _spark(pcts, w=98, h=30):
+    """卡片右上角 30 日微走势线（来自 report.trend[code].pct）"""
+    vals = [v for v in (pcts or []) if v is not None]
+    if len(vals) < 2:
+        return ""
+    mn, mx = min(vals), max(vals)
+    rg = (mx - mn) or 1.0
+    n = len(vals)
+    pts = " ".join(f"{i/(n-1)*w:.1f},{h - (v-mn)/rg*(h-4) - 2:.1f}" for i, v in enumerate(vals))
+    col = "var(--up)" if vals[-1] >= vals[0] else "var(--dn)"
+    return (f'<svg class="spk" width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-hidden="true">'
+            f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="1.6" stroke-linejoin="round"/></svg>')
 
 def load_history(path):
     rows = []
@@ -123,12 +240,84 @@ def load_history(path):
                         pass
     return rows
 
+JS_TMPL = r"""
+(function(){
+  var usLabels=__US_LABELS__, usEst=__US_EST__, usTop=__US_TOP__,
+      usFull=__US_FULL__, usPer=__US_PER__, usBeta=__US_BETA__,
+      usTopPer=__US_TOPPER__, usKind=__US_KIND__, usCov=__US_COV__;
+  var el=document.getElementById('usChart');
+  if(el && window.Chart){
+    new Chart(el,{type:'bar',data:{labels:usLabels,datasets:[
+      {label:'估算美股含量（结构外推）',data:usEst,backgroundColor:'#2563eb',borderRadius:3,barPercentage:.62,categoryPercentage:.62},
+      {label:'当期披露（下限）',data:usTop,type:'line',borderColor:'#f59e0b',backgroundColor:'#f59e0b',borderWidth:2,pointRadius:3,tension:.2,fill:false}
+    ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        label:function(c){return ' '+c.dataset.label+': '+c.parsed.y.toFixed(1)+'%';},
+        afterLabel:function(c){var i=c.dataIndex;
+          if(c.datasetIndex===0){
+            var d=(c.parsed.y-usTop[i]).toFixed(1);
+            return ['= 当期披露 '+usTop[i]+'%（'+usTopPer[i]+'）',
+                    '＋ 未覆盖仓位外推 '+d+'pp',
+                    '外推结构取自 '+usPer[i]+' 全持仓（美股 '+usFull[i]+'%）',
+                    'NDX β '+usBeta[i]];
+          }
+          return ['期次 '+usTopPer[i]+' · '+usKind[i],
+                  '覆盖净值仓位 '+usCov[i]+'%',
+                  '季报只披露前十大 → 这是下限，不是真实敞口'];
+        }}}},
+      scales:{y:{beginAtZero:true,max:100,ticks:{callback:function(v){return v+'%';}},grid:{color:'rgba(100,116,139,.12)'}},
+              x:{grid:{display:false},ticks:{font:{size:12}}}}}});
+  }
+  var td=__TREND_DATES__, ts=__TREND_SETS__;
+  var tl=document.getElementById('trendChart');
+  if(tl && window.Chart){
+    new Chart(tl,{type:'line',data:{labels:td,datasets:ts},options:{responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:9,font:{size:12},usePointStyle:true}},
+        tooltip:{displayColors:true,callbacks:{label:function(c){var v=c.parsed.y;
+          return ' '+c.dataset.label+': '+(v>=0?'+':'')+v.toFixed(2)+'%';}}}},
+      scales:{y:{ticks:{callback:function(v){return (v>=0?'+':'')+v+'%';}},grid:{color:'rgba(100,116,139,.12)'}},
+              x:{grid:{display:false},ticks:{maxTicksLimit:8,font:{size:12}}}}}});
+  }
+  // 验证表：查看更多 / 收起
+  var btn=document.getElementById('v-more-btn');
+  if(btn){btn.addEventListener('click',function(){
+    var a=document.getElementById('v-rows-all'), s=document.getElementById('v-rows-show');
+    if(!a || !s) return;
+    if(a.style.display==='none'){a.style.display=''; s.style.display='none'; btn.textContent='收起';}
+    else{a.style.display='none'; s.style.display=''; btn.textContent='查看更多';}
+  });}
+  // 持仓与调仓：基金切换
+  var ftabs=[].slice.call(document.querySelectorAll('.ftab'));
+  var fpanes=[].slice.call(document.querySelectorAll('.fpane'));
+  ftabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      var c=t.getAttribute('data-code');
+      ftabs.forEach(function(x){x.classList.toggle('on', x===t);});
+      fpanes.forEach(function(p){p.classList.toggle('on', p.getAttribute('data-code')===c);});
+    });
+  });
+  // 顶部导航：滚动高亮当前板块
+  var links=[].slice.call(document.querySelectorAll('.tabs a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){
+    var y=window.scrollY+100, idx=0;
+    secs.forEach(function(s,i){
+      if(s && (s.getBoundingClientRect().top + window.scrollY) <= y) idx=i;
+    });
+    links.forEach(function(a,i){a.classList.toggle('on', i===idx);});
+  }
+  window.addEventListener('scroll', spy, {passive:true}); spy();
+})();
+"""
+
 def render(report, history, out_path, full_holdings=None):
     date = report.get("date", "")
     gen = report.get("generated_at", "")
     funds = report.get("funds", {})
     verify = report.get("verify", {})
     purchase = report.get("purchase") or {}  # {code: {"status","limit"}} 申购限额（2026-08-18 加入）
+    trend = report.get("trend") or {}
     # 口径一致性（2026-11-03）：页面只展示「当前基金清单」的记录。
     # 已从 config/funds.json 移出的基金（如 012922）历史记录仍留在 predictions.jsonl，
     # 但不再出现在验证表/待验证计数里——否则会永久占着「每只基金最近 2 条」的名额，
@@ -138,8 +327,6 @@ def render(report, history, out_path, full_holdings=None):
     hist_verified = [h for h in history if h.get("actual") is not None]
 
     # ---- 全持仓档案口径（年报/半年报）汇总，供"美股含量"结构外推使用（2026-11-03）----
-    # {code: {"total": 累计占净值%, "us": 美股占净值%, "period": 报告期,
-    #         "by_code": {标的: 占净值%}, "us_codes": {美股标的}}}
     full_map = {}
     if full_holdings:
         for _c, _e in (full_holdings.get("funds") or {}).items():
@@ -157,9 +344,8 @@ def render(report, history, out_path, full_holdings=None):
     # 参考值模式（2026-09-26）：目标净值日非 A股交易日 → 该日无净值，预测仅供观看、不参与验证
     provisional = bool(report.get("provisional"))
     prov_banner = ("" if not provisional else
-                   '<div class="card" style="border-left:4px solid #d97706;background:#fffbeb">'
-                   '<div style="font-weight:700;color:#92400e">⚠️ 参考值模式（本日无对应净值）</div>'
-                   '<div class="sub" style="margin-top:4px">目标净值日非 A股交易日 → QDII 基金当日不公布净值，'
+                   '<div class="provb"><div class="provt">参考值模式（本日无对应净值）</div>'
+                   '<div>目标净值日非 A股交易日 → QDII 基金当日不公布净值，'
                    '下列预测<b>不对应任何真实净值</b>，仅供观看参考、<b>不落库、不参与验证统计</b>。'
                    '休市市场当日收益按 0 计（非缺失剔除），汇率按中国日历处理。</div></div>')
 
@@ -205,82 +391,116 @@ def render(report, history, out_path, full_holdings=None):
                 })
     pred_cards.sort(key=lambda x: (0 if x["status"] == "pending" else 1, -x["pred"]))
 
+    CH_LABEL = {"nnls": "NNLS", "static": "披露", "beta": "指数"}
+    CH_TINT = {"beta": "background:#e5eefb;color:#1d4ed8",
+               "nnls": "background:#e0f2fe;color:#0369a1",
+               "static": "background:#ede9fe;color:#6d28d9"}
     cards_html = []
     for c in pred_cards:
         cls = pred_color(c["pred"])
         arrow = "▲" if c["pred"] > 0 else ("▼" if c["pred"] < 0 else "—")
         nnls_s = fmt_pct(c["pred_nnls"]) if c["pred_nnls"] is not None else "-"
         _ch = c.get("channel")
-        _ch_label = {"nnls": "NNLS", "static": "披露", "beta": "指数"}.get(_ch, "")
-        ch_badge = (f'<span class="badge" style="background:#f1f5f9;color:#475569;font-weight:600">{_ch_label}</span>'
+        _ch_label = CH_LABEL.get(_ch, "")
+        ch_badge = (f'<span class="pill" style="{CH_TINT.get(_ch, "background:#f1f5f9;color:#475569")}" '
+                    f'title="最终预测取自该通道（近 20 日实测误差最小）">{_ch_label}</span>'
                     if _ch_label else "")
         _pb_s = fmt_pct(c.get("pred_beta")) if c.get("pred_beta") is not None else "-"
-        ch_line = (f"静态 {fmt_pct(c.get('pred_static'))} · NNLS {nnls_s} · 指数 {_pb_s}")
-        diverge_note = '<span style="color:var(--warn);font-size:11px">⚠️与大盘背离</span>' if c.get("diverge") else ""
-        cache_note = '<span style="color:var(--sub);font-size:11px">持仓缓存</span>' if c.get("src_cache") else ""
+        ch_line = f"静态 {fmt_pct(c.get('pred_static'))} · NNLS {nnls_s} · 指数 {_pb_s}"
+        diverge_note = ('<span class="flag" title="预测方向与纳指100当日涨跌相反">与大盘背离</span>'
+                        if c.get("diverge") else "")
+        cache_note = ('<span class="cnote" title="当期持仓取自缓存（7 天有效）">持仓缓存</span>'
+                      if c.get("src_cache") else "")
         # 申购限额（东财 fund_purchase_em）：仅金额，暂停申购显示「暂停」（2026-08-18 加入）
         _pur = c.get("purchase") or {}
         _lim = _pur.get("limit")
         if _pur.get("status") == "暂停申购":
-            purchase_html = '<div class="purchase"><span>申购限额</span><span class="amt paused">暂停</span></div>'
+            amt_html = '<span class="amt paused">暂停</span>'
         elif _lim is not None:
             _amt = f'{_lim:.0f}元' if _lim >= 1 else f'{_lim:g}元'
             if _lim >= 10000:
                 _amt = f'{_lim/10000:.0f}万'
-            purchase_html = f'<div class="purchase"><span>申购限额</span><span class="amt">{_amt}</span></div>'
+            amt_html = f'<span class="amt">{_amt}</span>'
         else:
-            purchase_html = '<div class="purchase"><span>申购限额</span><span class="amt">不限购</span></div>'
+            amt_html = '<span class="amt">不限购</span>'
         if c["status"] == "pending":
-            status_badge = f'<span class="badge">待公布</span> {diverge_note} {cache_note}'
-            actual_html = f'<div class="meta"><span>最新净值 {c["last_nav"]:.4f}</span><span>{esc(c["next_date"])}公布</span></div>'
+            status_badge = ""
+            nav2 = f'<span>最新净值 <b>{fmt_nav(c["last_nav"])}</b></span>'
+            actual_html = ""
         else:
             # 综合命中：方向对 且 |误差|≤1.0pp 才算 ✓
             hit = bool(c.get("hit")) and abs(c.get("err") or 0) <= 0.010
             mark = '<span class="ok">✓</span>' if hit else '<span class="no">✗</span>'
-            status_badge = f'<span class="badge" style="background:#f0fdf4;color:#166534">已公布 {mark}</span> {cache_note}'
-            actual_html = (f'<div class="meta"><span>实际 {fmt_pct(c["actual"])}</span>'
-                           f'<span>误差 {fmt_pp(c["err"])}</span></div>'
-                           f'<div class="meta"><span>实际净值 {c["last_nav"]:.4f}</span><span>{esc(c["next_date"])}公布</span></div>')
-        cards_html.append(f"""
-        <div class="fund-card">
-          <div class="fname">{esc(c['name'])} <span class="fcode">{c['code']}</span> {ch_badge} {status_badge}</div>
-          <div class="pred {cls}">{arrow} {fmt_pct(c['pred'])}</div>
-          <div class="meta"><span style="font-size:11px">{ch_line}</span><span>预测净值<br/><b>{c['pred_nav']:.4f}</b></span></div>
-          {actual_html}
-          {purchase_html}
-        </div>""")
+            status_badge = f'<span class="st st-done">已公布 {mark}</span>'
+            nav2 = f'<span>实际净值 <b>{fmt_nav(c["last_nav"])}</b></span>'
+            actual_html = (
+                f'<div class="fver"><span>实际 <b class="{pred_color(c.get("actual"))}">{fmt_pct(c.get("actual"))}</b></span>'
+                f'<span>误差 <b>{fmt_pp(c.get("err"))}</b> · <span class="sub">{esc(c["next_date"])}</span></span></div>')
+        _td = (trend.get(c["code"]) or {}).get("pct") or []
+        cards_html.append(f'''<article class="fund">
+        <div class="fh"><div><span class="fn">{esc(c['name'])}</span> <span class="fc">{esc(c['code'])}</span></div>{_spark(_td)}</div>
+        <div class="ftag">{ch_badge}{status_badge}{diverge_note}{cache_note}</div>
+        <div class="fp {cls}">{arrow} {fmt_pct(c['pred'])}</div>
+        <div class="fch">{ch_line}</div>
+        <div class="fnv"><span>预测净值 <b>{fmt_nav(c['pred_nav'])}</b></span>{nav2}</div>
+        {actual_html}
+        <div class="fpur"><span>申购限额</span>{amt_html}</div>
+      </article>''')
     pred_block = "\n".join(cards_html) if cards_html else "<p class='sub'>暂无预测数据</p>"
 
-    # NDX 当日收盘（右上角对照：点位 + 涨跌幅；2026-08-26 加入）
+    # ---- 板块导语（只保留一句结论，方法说明统一进页尾口径区）----
+    pending_cards = [c for c in pred_cards if c["status"] == "pending"]
+    pend_preds = [c["pred"] for c in pending_cards if c["pred"] is not None]
+    lead = ""
+    if pend_preds:
+        _n_up = sum(1 for v in pend_preds if v > 0)
+        _n_dn = sum(1 for v in pend_preds if v < 0)
+        _avg = sum(pend_preds) / len(pend_preds)
+        _worst = min(pending_cards, key=lambda c: c["pred"])
+        lead = (f"今晚 {len(pend_preds)} 只待公布：<b class='dn'>{_n_dn} 跌</b>、<b class='up'>{_n_up} 涨</b>，"
+                f"等权平均 <b class='{pred_color(_avg)}'>{fmt_pct(_avg)}</b>"
+                f"，最深 {esc(_worst['name'])} <b class='{pred_color(_worst['pred'])}'>{fmt_pct(_worst['pred'])}</b>。")
+
+    # NDX 当日收盘（只在预测板块标题右侧出现一次；2026-08-26 加入）
     # 2026-09-24：涨跌幅来自行情接口自带值（见 data_fetcher.index_quote），
     #   不再由日线序列相减（序列缺口会把多日累计当单日）
-    ndx_html = ""
+    ndx_meta = ""
     ndx = report.get("ndx")
     if ndx and ndx.get("close"):
         _pct = ndx.get("pct")
-        _cls = "up" if (_pct or 0) > 0 else ("down" if (_pct or 0) < 0 else "")
+        _cls = "up" if (_pct or 0) > 0 else ("dn" if (_pct or 0) < 0 else "")
         _arrow = "▲" if (_pct or 0) > 0 else ("▼" if (_pct or 0) < 0 else "—")
         _pct_s = f"{_pct:+.2f}%" if _pct is not None else "-"
         _src = ndx.get("source") or ""
-        _tip = "纳指100 当日收盘，用于对照背离提示"
+        _tip = f"纳指100 {ndx.get('date','')} 收盘；预测方向与其相反时标「与大盘背离」"
         if _src:
             _tip += f"（数据源：{_src}）"
         if _pct is None:
             _tip += "；涨跌幅暂不可得——行情源异常时宁可不显示，也不拿有缺口的序列相减"
-        ndx_html = (f'<span class="ndx-badge" title="{esc(_tip)}">'
-                    f'NDX {esc(ndx.get("date",""))} <b>{ndx["close"]:,.0f}</b> '
-                    f'<span class="{_cls}">{_arrow} {_pct_s}</span></span>')
+        ndx_meta = (f'<span class="ndx" title="{esc(_tip)}">纳指100 '
+                    f'<b>{ndx["close"]:,.0f}</b> <b class="{_cls}">{_arrow} {_pct_s}</b></span>')
 
     # 数据质量告警（2026-09-24）：存在「未修复缺口」→ 页面可见提示（防静默出错）
     _dq = report.get("data_quality") or {}
     _dqc = _dq.get("counts") or {}
     _n_unres = _dqc.get("unresolved") or 0
+    dq_badge = ""
     if _n_unres:
         _u_txt = "、".join((g.get("symbol", "") + "@" + g.get("date", ""))
                           for g in (_dq.get("unresolved") or [])[:5])
         _u_tip = "存在未修复的数据缺口：" + _u_txt + "；相关基金当日已跳过预测"
-        ndx_html += (f'<span class="ndx-badge dq-warn" title="{esc(_u_tip)}">'
-                     f'⚠️ 数据缺口 {_n_unres}</span>')
+        dq_badge = (f'<span class="dqbadge" title="{esc(_u_tip)}">'
+                    f'数据缺口 {_n_unres}</span>')
+
+    _next_date = next((c["next_date"] for c in pending_cards if c.get("next_date")), "")
+    _meta_bits = []
+    if _next_date:
+        _meta_bits.append(f"净值日 {esc(_next_date)}")
+    if ndx_meta:
+        _meta_bits.append(ndx_meta)
+    if dq_badge:
+        _meta_bits.append(dq_badge)
+    pred_meta = " · ".join(_meta_bits)
 
     # ---- 历史验证 ----
     v_n = verify.get("n", 0)
@@ -306,10 +526,12 @@ def render(report, history, out_path, full_holdings=None):
         mark = '<span class="ok">✓</span>' if hit else '<span class="no">✗</span>'
         hk = hist_by_key.get((v["code"], v["pred_date"]), {})
         run_date = str(hk.get("run_date", ""))[:10]
-        return (f"<tr><td>{FUND_NAMES.get(v['code'], v['code'])}</td><td>{esc(run_date)}</td>"
-                f"<td>{esc(v['pred_date'])}</td>"
-                f"<td>{fmt_pct(v.get('pred_final') if v.get('pred_final') is not None else v['pred_static'])}</td><td>{fmt_pct(v.get('actual'))}</td>"
-                f"<td>{mark}</td><td>{fmt_pp(v.get('err'))}</td></tr>")
+        _pv = v.get("pred_final") if v.get("pred_final") is not None else v["pred_static"]
+        return (f'<tr><td class="fnm">{esc(FUND_NAMES.get(v["code"], v["code"]))}</td>'
+                f'<td class="mono">{esc(run_date)}</td><td class="mono">{esc(v["pred_date"])}</td>'
+                f'<td class="num {pred_color(_pv)}">{fmt_pct(_pv)}</td>'
+                f'<td class="num {pred_color(v.get("actual"))}">{fmt_pct(v.get("actual"))}</td>'
+                f'<td class="c">{mark}</td><td class="num">{fmt_pp(v.get("err"))}</td></tr>')
 
     v_rows_show = "".join(_vrow(v) for v in verified_recent)
     # 查看更多：每只基金取各自最近 2 条已验证（12基金×2=24条，跨多日展示）
@@ -322,41 +544,21 @@ def render(report, history, out_path, full_holdings=None):
             per_fund_last2.append(v)
             _seen_code[c] = _seen_code.get(c, 0) + 1
     v_rows_all = "".join(_vrow(v) for v in per_fund_last2)
-    v_table_head = ("<table><thead><tr><th>基金</th><th>预测来源日</th><th>净值日</th><th>预测</th>"
-                    "<th>实际</th><th>命中</th><th>误差</th></tr></thead>")
+    v_table_head = ("<table class='vtab'><thead><tr><th>基金</th><th>预测来源日</th><th>净值日</th>"
+                    "<th class='num'>预测</th><th class='num'>实际</th><th class='c'>命中</th>"
+                    "<th class='num'>误差</th></tr></thead>")
     if v_rows_show:
         if len(verified_all) > 5:
             v_table = (v_table_head
                        + f"<tbody id='v-rows-show'>{v_rows_show}</tbody>"
                        + f"<tbody id='v-rows-all' style='display:none'>{v_rows_all}</tbody></table>"
-                       + "<div style='margin-top:8px;text-align:center'>"
-                       + "<button onclick=\"var a=document.getElementById('v-rows-all'),s=document.getElementById('v-rows-show'),b=this;"
-                       + "if(a.style.display==='none'){a.style.display='';s.style.display='none';b.textContent='收起';}"
-                       + "else{a.style.display='none';s.style.display='';b.textContent='查看更多';}\" "
-                       + "style='cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--accent);"
-                       + "border-radius:8px;padding:4px 16px;font-size:12px'>查看更多</button></div>")
+                       + "<div class='vmore'><button id='v-more-btn' type='button'>查看更多</button></div>")
         else:
             v_table = v_table_head + f"<tbody>{v_rows_show}</tbody></table>"
     else:
         v_table = "<p class='sub'>暂无已公布验证记录，明日起自动累积</p>"
 
     # ---- 美股含量图表数据（2026-11-03 A+B 改造）----
-    # 背景：原先只画 us_pct = 当期披露持仓里美股"占净值比"直接相加。
-    #   季报（Q1/Q3）只披露前十大 → 分母天然偏小，系统性低估。
-    #   实测 080006 长盛环球行业A：季报十大口径 42.6%，半年报全持仓 85.8%（差 43pp）。
-    # A 轨道：us_pct（当期披露口径，作为"下限"）
-    # B 轨道：结构外推估算
-    #   share = 全持仓档案中「当期十大没覆盖到的那部分」的美股占比
-    #           = (全持仓美股 − 重叠标的在全持仓里的美股%) / (全持仓合计 − 重叠标的在全持仓里的合计%)
-    #   gap   = 当期尚未被披露覆盖的仓位 = 全持仓合计 − 当期披露合计
-    #   估算  = 当期披露美股% + gap × share
-    #   为什么不是"直接加剩余美股绝对额"（v1/v2 踩过的两个坑）：
-    #     ① 把同一只股票算两次 —— 当期十大里的 NVDA 在全持仓里也有，必须先扣重叠；
-    #     ② 混用两个时点的权重绝对值 —— 当期十大权重（Q3）比上次披露（Q2）大时，
-    #        再叠加 Q2 的剩余额会爆表（华宝致远C 曾估到 95.7%，而它全持仓总量只有 81.3%）。
-    #        改用"剩余仓位 × 剩余美股占比"后，估算值天然 ≤ 全持仓合计。
-    #   经济含义：把尚未披露覆盖的仓位，按其上次披露时的美股占比承接过来。
-    #   若基金当期大举调仓，外推会滞后（已知代价，故同时保留 A 轨道与 NDX β 交叉校验）。
     chart_labels, chart_us, chart_beta = [], [], []
     chart_est, chart_full, chart_period = [], [], []
     chart_topper, chart_kind, chart_cov = [], [], []
@@ -378,14 +580,11 @@ def render(report, history, out_path, full_holdings=None):
             _share = (_rest_us / _rest_total) if _rest_total > 0 else 0.0
             _gap = max(0.0, _f["total"] - _tot_top)
             _est = min(100.0, _us_top + _gap * _share)
-        # 当期（季报/半年报）期次与档位 —— 2026-11-03 补：原来图里只有"当期披露"却没有期次，
-        # 用户误把 tooltip 里"全持仓口径（2026-06-30）"当成了当期披露的日期。
         _per = str(r.get("holdings_period") or "").strip()
         _q = int(_per[-1]) if len(_per) >= 2 and _per[-1] in "1234" else 0
         chart_labels.append(f"{FUND_NAMES.get(code, code)}")
         chart_us.append(round(_us_top, 1))
         chart_est.append(round(_est, 1))
-        # 全持仓口径只进 tooltip（不单独画柱，避免三柱过密）
         chart_full.append(f"{_f['us']:.1f}" if _f else "—")
         chart_period.append(_f.get("period", "") or "—")
         chart_topper.append(_per or "—")
@@ -404,6 +603,14 @@ def render(report, history, out_path, full_holdings=None):
                 else ("年报/半年报前二十大" if top_period else ""))
     top_desc = (top_period + " " + top_kind).strip()
     full_period_any = ((full_holdings or {}).get("report_date") or "").strip()
+    _us_meta = ""
+    if top_desc or full_period_any:
+        _left = esc(top_desc) if top_desc else "当期披露"
+        _us_meta = f"{_left} × {esc(full_period_any)} 全持仓" if full_period_any else _left
+    _us_note = ("估算 = 当期披露美股% + 未覆盖仓位按全持仓结构外推；"
+                + (f"当期取 {esc(top_period)}（季报只披露前十大，为下限）。" if top_period
+                   else "季报只披露前十大，当期值为下限。")
+                + "β &gt; 1 放大纳指暴露（悬停看全持仓与 β）。")
 
     # ---- 30 日涨跌幅走势对比（2026-08-21 新增；相对区间首日累计涨跌%）----
     # 颜色自动分配（2026-08-26 升级）：预定义 16 色调色板 + 按 code 排序稳定分配，
@@ -414,7 +621,6 @@ def render(report, history, out_path, full_holdings=None):
                      "#a3a000", "#475569"]
     TREND_FIXED = {"008254": "#111827", "012922": "#f97316",
                    "080006": "#0d9488", "024239": "#92400e"}
-    trend = report.get("trend") or {}
     _color_map = dict(TREND_FIXED)
     _used = set(_color_map.values())
     _palette_iter = iter([c for c in TREND_PALETTE if c not in _used])
@@ -432,7 +638,6 @@ def render(report, history, out_path, full_holdings=None):
     for code, td in trend.items():
         if not td or len(td.get("dates", [])) < 2 or not td.get("pct"):
             continue
-        # 映射 date -> pct，按公共轴对齐
         pct_map = dict(zip(td["dates"], td["pct"]))
         trend_dates = all_dates
         trend_sets.append({
@@ -445,8 +650,6 @@ def render(report, history, out_path, full_holdings=None):
             "tension": 0.2,
             "spanGaps": True,  # 缺失日连线（不中断）
         })
-    trend_dates_json = json.dumps(trend_dates, ensure_ascii=False)
-    trend_sets_json = json.dumps(trend_sets, ensure_ascii=False)
 
     # ---- 持仓质量表 ----
     q_rows = []
@@ -456,38 +659,47 @@ def render(report, history, out_path, full_holdings=None):
     for code in sorted(funds.keys(), key=sorter_key):
         r = funds[code]
         if "error" in r:
-            q_rows.append(f"<tr><td>{esc(code)}</td><td>错误: {esc(r.get('error',''))[:40]}</td></tr>")
+            q_rows.append(f"<tr><td><div class='qn'>{esc(FUND_NAMES.get(code, code))}</div>"
+                          f"<div class='qc'>{esc(code)}</div></td>"
+                          f"<td colspan='6' class='sub'>错误: {esc(str(r.get('error',''))[:40])}</td></tr>")
             continue
         s = r.get("static") or {}
         rr = r.get("roll") or {}
         beta = (r.get("ndx_beta") or {}).get("ndx_beta")
         # 披露覆盖率（2026-11-03 新增）：季报只有前十大，覆盖率可能低至 20% 出头，
-        #   此时静态预测的"篮子缩放"会让预测值系统性偏小 → 用灰色提示读者降低信任度。
-        #   放在"披露美股%"单元格第二行（不新增列，避免手机端 8 列表格挤爆）。
+        #   此时静态预测的"篮子缩放"会让预测值系统性偏小 → 用橙色提示读者降低信任度。
         _cov = float(r.get("q2_total") or 0)
-        _cov_attr = ("" if _cov >= 40
-                     else " title='披露持仓仅覆盖 %.1f%% 仓位，静态预测参考价值下降' style='color:#b45309'" % _cov)
-        q_rows.append(f"<tr><td>{FUND_NAMES.get(code, code)}<br/><span class='sub'>{code}</span></td>"
-                      f"<td>{r.get('us_pct', 0):.1f}%"
-                      f"<br/><span class='sub'{_cov_attr}>覆盖 {_cov:.1f}%</span></td>"
-                      f"<td>{beta:.2f}</td>"
-                      f"<td>{s.get('dir_acc', 0):.1f}%</td>"
-                      f"<td>{s.get('mae', 0):.2f}pp</td>"
-                      f"<td>{rr.get('mae', 0):.2f}pp</td>"
-                      f"<td>{s.get('r2', 0):.3f}</td></tr>")
+        if _cov < 40:
+            cov_html = (f"<div class='qcov covwarn' title='披露持仓仅覆盖 {_cov:.1f}% 仓位，"
+                        f"静态预测参考价值下降'>覆盖 {_cov:.1f}%</div>")
+        else:
+            cov_html = f"<div class='qcov'>覆盖 {_cov:.1f}%</div>"
+        q_rows.append(f"<tr><td><div class='qn'>{esc(FUND_NAMES.get(code, code))}</div>"
+                      f"<div class='qc'>{esc(code)}</div></td>"
+                      f"<td class='num'>{float(r.get('us_pct') or 0):.1f}%{cov_html}</td>"
+                      f"<td class='num'>{float(beta or 0):.2f}</td>"
+                      f"<td class='num'>{float(s.get('dir_acc') or 0):.1f}%</td>"
+                      f"<td class='num'>{float(s.get('mae') or 0):.2f}pp</td>"
+                      f"<td class='num'>{float(rr.get('mae') or 0):.2f}pp</td>"
+                      f"<td class='num'>{float(s.get('r2') or 0):.3f}</td></tr>")
     q_table = ("<table><thead><tr><th>基金</th>"
-               "<th>披露美股%<br/><span style='font-weight:400'>（覆盖仓位）</span></th>"
-               "<th>NDX β</th><th>方向准确率</th>"
-               "<th>静态MAE</th><th>滚动MAE</th><th>持仓R²</th></tr></thead>"
+               "<th class='num'>披露美股%（覆盖仓位）</th>"
+               "<th class='num'>NDX β</th><th class='num'>方向准确率</th>"
+               "<th class='num'>静态MAE</th><th class='num'>滚动MAE</th>"
+               "<th class='num'>持仓R²</th></tr></thead>"
                f"<tbody>{''.join(q_rows)}</tbody></table>")
 
-    # ---- 疑似调仓折叠（展示当期披露持仓，无变化标0）----
-    # 2026-11-03：标题不再写死"二十大"——F10 返回最新报告期，季报（Q1/Q3）只披露前十大，
-    #   硬写"二十大"会出现"二十大持仓 10 项"的自相矛盾。改为「期次 + 档位 + 实际条数」。
-    adj_details = []
+    # ---- 持仓与调仓（2026-12-15 合并：疑似调仓 + 全部持仓档案）----
+    # 原两个板块各自 12 条折叠行，且「查看全部持仓档案」锚点跳转。
+    # 合并后：12 个基金切换按钮 + 调仓表 + 内嵌折叠全持仓档案（4 栏紧凑列表）。
+    HL_COLS = 4
+    tabs_html, panes_html = [], []
+    first_code = None
     for code, r in funds.items():
         if "error" in r:
             continue
+        if first_code is None:
+            first_code = code
         w = r.get("nnls_weight") or {}
         holdings = r.get("holdings", [])
         # 档位文案：季报（Q1/Q3）只有前十大；半年报/年报（Q2/Q4）才有前二十大
@@ -496,15 +708,12 @@ def render(report, history, out_path, full_holdings=None):
         _tier = "十大" if _q in (1, 3) else ("二十大" if _q in (2, 4) else "")
         hold_desc = (f"{_per} {_tier}持仓 {len(holdings)} 项" if _per
                      else f"披露持仓 {len(holdings)} 项")
-        disc = {x["code"]: x["pct"] for x in holdings}
         names = {x["code"]: x["name"] for x in holdings}
-        # 最新涨跌幅（来自 predict.contributors；2026-08-26 新增列）
         p = r.get("predict") or {}
         contrib_ret = {x.get("code"): x.get("ret") for x in (p.get("contributors") or [])}
         # 2026-12-11：目标日收盘价缺失的成分（如台股当日数据未落定）→ 表格标"数据未到"
         _stale_set = set(p.get("stale_symbols") or [])
-        rows = []
-        changed = 0
+        rows, changed = [], 0
         for x in sorted(holdings, key=lambda v: v["pct"], reverse=True):
             c = x["code"]
             d = x["pct"]
@@ -512,57 +721,129 @@ def render(report, history, out_path, full_holdings=None):
             diff = wt * 100 - d
             if abs(diff) > 2:
                 changed += 1
-            flag = '<span class="ok">▲加仓</span>' if diff > 2 else ('<span class="no">▼减仓</span>' if diff < -2 else "")
+            flag = ('<span class="ok">▲加仓</span>' if diff > 2 else
+                    ('<span class="no">▼减仓</span>' if diff < -2 else ""))
             nm = names.get(c, "")
-            # 最新涨跌幅单元格（红涨绿跌；无数据显示 -）
             ret = contrib_ret.get(c)
             if ret is not None and ret == ret:  # 非 NaN
-                _cls = "up" if ret > 0 else ("down" if ret < 0 else "")
-                ret_cell = f'<span class="{_cls}">{ret*100:+.2f}%</span>'
+                _cls = pred_color(ret)
+                ret_cell = f'<span class="{_cls}">{ret*100:+.2f}%</span>' if _cls else f"{ret*100:+.2f}%"
             elif c in _stale_set:
                 ret_cell = '<span class="sub">数据未到</span>'
             else:
                 ret_cell = "-"
-            rows.append(f"<tr><td>{esc(c)}</td><td>{esc(nm)}</td><td>{d:.1f}%</td><td>{wt*100:.1f}%</td>"
-                        f"<td>{diff:+.1f}% {flag}</td><td>{ret_cell}</td></tr>")
+            rows.append(f'<tr><td class="mono">{esc(c)}</td><td class="wname">{esc(nm)}</td>'
+                        f'<td class="num">{d:.1f}%</td><td class="num">{wt*100:.1f}%</td>'
+                        f'<td class="num">{diff:+.1f}% {flag}</td><td class="num">{ret_cell}</td></tr>')
         proxy = r.get("holdings_proxy")
-        tag = f" · 持仓代理自 {esc(proxy)}（穿透）" if proxy else ""
-        adj_details.append(f"""
-        <details>
-          <summary>{FUND_NAMES.get(code, code)}（{code}）— {hold_desc} · 疑似调仓 {changed} 项{tag}</summary>
-          <table style="margin-top:8px"><thead><tr><th>代码</th><th>名称</th><th>披露%</th><th>NNLS估计%</th><th>差异</th><th>最新涨跌幅</th></tr></thead>
-          <tbody>{''.join(rows)}</tbody></table>
-          <div style="margin-top:6px;text-align:right"><a href="#full-holdings-{esc(code)}" style="color:var(--accent);font-size:12px;text-decoration:none">📄 查看全部持仓档案 →</a></div>
-        </details>""")
-    adj_block = "\n".join(adj_details) if adj_details else "<p class='sub'>暂无数据</p>"
+        proxy_note = (f' <span class="sub">· 持仓代理自 {esc(proxy)}（穿透）</span>' if proxy else "")
 
-    # ---- 全部持仓档案（年报/半年报口径，静态披露档案，来自 output/holdings_full.json）----
-    # 2026-11-03：板块更名（季报不进这个档案）；期次由 run_daily 自动判定，逐基金可不同
-    full_details = []
-    full_report_date = ""
-    if full_holdings:
-        full_report_date = (full_holdings.get("report_date") or "").strip()
-        for code, entry in (full_holdings.get("funds") or {}).items():
-            hs = entry.get("holdings") or []
-            ts = entry.get("ts", "")
-            _p = (entry.get("report_date") or full_report_date or "").strip()
-            total = sum((x.get("pct") or 0) for x in hs)
-            full_rows = []
-            for x in sorted(hs, key=lambda v: v.get("seq", 0)):
-                full_rows.append(f"<tr><td>{x.get('seq','')}</td><td>{esc(x.get('code',''))}</td>"
-                                 f"<td>{esc(x.get('name',''))}</td><td>{x.get('pct',0):.2f}%</td></tr>")
-            proxy2 = entry.get("holdings_proxy")
-            tag2 = f" · 持仓代理自 {esc(proxy2)}（穿透）" if proxy2 else ""
-            full_details.append(f"""
-        <details id="full-holdings-{esc(code)}">
-          <summary>{FUND_NAMES.get(code, code)}（{code}）— 全部持仓 {len(hs)} 项 · 累计 {total:.1f}% · {esc(_p) or "期次未知"} · 抓取 {esc(ts)}{tag2}</summary>
-          <table style="margin-top:8px"><thead><tr><th>序号</th><th>代码</th><th>名称</th><th>占净值%</th></tr></thead>
-          <tbody>{''.join(full_rows)}</tbody></table>
-        </details>""")
-    full_block = "\n".join(full_details) if full_details else "<p class='sub'>暂无全持仓数据（待披露期抓取）</p>"
+        # 全持仓档案（年报/半年报口径，来自 output/holdings_full.json；可选）
+        he = ((full_holdings or {}).get("funds") or {}).get(code) or {}
+        fhs = he.get("holdings") or []
+        fdate = (he.get("report_date") or full_period_any or "").strip()
+        fts = str(he.get("ts") or "").strip()[:10]
+        ftotal = sum((x.get("pct") or 0) for x in fhs)
+        frows = sorted(fhs, key=lambda v: v.get("seq", 0))
+        proxy2 = he.get("holdings_proxy")
+        proxy2_note = (f' · 持仓代理自 {esc(proxy2)}（穿透）' if proxy2 else "")
+        if frows:
+            chunk = max(1, -(-len(frows) // HL_COLS))
+            cols_html = []
+            for ci in range(HL_COLS):
+                part = frows[ci * chunk:(ci + 1) * chunk]
+                if not part:
+                    continue
+                col_rows = ['<div class="hrow hh"><span class="hn">#</span><span>代码</span>'
+                            '<span>名称</span><span class="num">占净值%</span></div>']
+                for x in part:
+                    nm = str(x.get("name", ""))
+                    col_rows.append(
+                        f'<div class="hrow"><span class="hn">{esc(x.get("seq", ""))}</span>'
+                        f'<span class="hc">{esc(x.get("code", ""))}</span>'
+                        f'<span class="hname" title="{esc(nm)}">{esc(nm)}</span>'
+                        f'<span class="num">{float(x.get("pct") or 0):.2f}%</span></div>')
+                cols_html.append('<div class="hcol">' + "".join(col_rows) + "</div>")
+            full_html = (f'<details class="fulldet"><summary><b>全部持仓档案</b> '
+                         f'<span class="sub">{esc(fdate) or "期次未知"} 年报/半年报 · {len(fhs)} 项 · '
+                         f'累计 {ftotal:.1f}%' + (f' · 抓取 {esc(fts)}' if fts else "")
+                         + f'{proxy2_note}</span></summary>'
+                         f'<div class="hgrid">{"".join(cols_html)}</div></details>')
+        else:
+            full_html = ('<details class="fulldet"><summary><b>全部持仓档案</b> '
+                         '<span class="sub">暂无全持仓数据（待披露期抓取）</span></summary></details>')
 
-    # ---- 组装 ----
-    now = datetime.datetime.now(CST).strftime("%Y-%m-%d %H:%M")
+        _cnt = f'<em>{changed}</em>' if changed else ''
+        tabs_html.append(f'<button type="button" class="ftab{" on" if code == first_code else ""}" '
+                         f'data-code="{esc(code)}" title="疑似调仓 {changed} 项">'
+                         f'{esc(FUND_NAMES.get(code, code))}{_cnt}</button>')
+        panes_html.append(f'''<div class="fpane{" on" if code == first_code else ""}" data-code="{esc(code)}">
+      <div class="pmeta"><b>{esc(FUND_NAMES.get(code, code))}</b> <span class="mono">{esc(code)}</span> ·
+        {esc(hold_desc)} · 疑似调仓 <b class="warn-n">{changed}</b> 项
+        <span class="sub">（|NNLS − 披露| &gt; 2pp）</span>{proxy_note}</div>
+      <table class="adj">
+        <colgroup><col style="width:9%"><col style="width:23%"><col style="width:13%"><col style="width:16%"><col style="width:22%"><col style="width:17%"></colgroup>
+        <thead><tr><th>代码</th><th>名称</th><th class="num">披露%</th><th class="num">NNLS估计%</th><th class="num">差异</th><th class="num">最新涨跌幅</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody>
+      </table>
+      {full_html}
+    </div>''')
+    if tabs_html:
+        holdings_block = (f'<div class="ftabs" role="tablist">{"".join(tabs_html)}</div>'
+                          + "\n".join(panes_html))
+    else:
+        holdings_block = "<p class='sub'>暂无数据</p>"
+
+    # ---- 口径与方法论（所有说明集中在此，正文不再堆 legend）----
+    _band_s = f"{v_band:.2f}" if v_band is not None else "-"
+    cal_html = f'''<details class="cal">
+  <summary>口径与方法论</summary>
+  <div class="c">
+    <p><b>预测方法</b>　三通道并行：静态（当期披露持仓 × 行情）、滚动 NNLS（近期净值拟合权重）、指数回归（纳指 100 β）。卡片主数字取近 20 日实测误差最小的通道，徽章标明所用通道。</p>
+    <p><b>与大盘背离</b>　预测方向与纳指 100 当日涨跌相反时提示。</p>
+    <p><b>历史验证</b>　✓ = 方向对且 |误差| ≤ 1.0pp；区间覆盖率 = 实际净值落在预测 ±{_band_s}pp 内的比例；每晚净值公布后次日回填。</p>
+    <p><b>美股含量</b>　估算 = 当期披露美股% + 未覆盖仓位按 {esc(full_period_any or "最近年报/半年报")} 全持仓结构外推；当期披露{f"取 {esc(top_desc)}" if top_desc else "取最新报告期"}，是下限；全持仓取最近年报/半年报，期次必然滞后，仅用于补齐未披露仓位。β &gt; 1 表示对纳指放大暴露。</p>
+    <p><b>持仓与调仓</b>　疑似调仓 = 滚动 NNLS 权重 − 披露权重，|差异| &gt; 2pp 标加仓/减仓；最新涨跌幅取目标日行情，缺失标「数据未到」；全部持仓档案为年报/半年报披露的全部股票持仓（季报只披露前十大，不纳入）。</p>
+    <p><b>数据源</b>　持仓 天天基金 F10；净值 东财 lsjz；汇率 中行牌价；行情 新浪 / 腾讯 / 东方财富 / yfinance。持仓缓存 7 天复用。</p>
+    <p><b>免责</b>　仅供个人研究，不构成任何投资建议。</p>
+  </div>
+</details>'''
+
+    nav_items = [("predict", "净值预测"), ("verify", "历史验证"), ("us", "美股含量"),
+                 ("trend", "30日涨跌"), ("quality", "持仓质量"), ("holdings", "持仓与调仓")]
+    nav_html = "\n".join(
+        f'<a href="#{k}"{" class=\'on\'" if i == 0 else ""}>{v}</a>'
+        for i, (k, v) in enumerate(nav_items))
+
+    # 页头时间/持仓期次
+    _gen_hm = ""
+    if gen:
+        _gen_hm = str(gen).split(" ")[-1][:5]
+    if not _gen_hm:
+        _gen_hm = datetime.datetime.now(CST).strftime("%H:%M")
+    _top_period = top_period or next(
+        (str(r.get("holdings_period") or "").strip() for r in funds.values()
+         if isinstance(r, dict) and r.get("holdings_period")), "")
+
+    js = (JS_TMPL
+          .replace("__US_LABELS__", json.dumps(chart_labels, ensure_ascii=False))
+          .replace("__US_EST__", json.dumps(chart_est))
+          .replace("__US_TOP__", json.dumps(chart_us))
+          .replace("__US_FULL__", json.dumps(chart_full, ensure_ascii=False))
+          .replace("__US_PER__", json.dumps(chart_period, ensure_ascii=False))
+          .replace("__US_BETA__", json.dumps(chart_beta))
+          .replace("__US_TOPPER__", json.dumps(chart_topper, ensure_ascii=False))
+          .replace("__US_KIND__", json.dumps(chart_kind, ensure_ascii=False))
+          .replace("__US_COV__", json.dumps(chart_cov))
+          .replace("__TREND_DATES__", json.dumps(trend_dates, ensure_ascii=False))
+          .replace("__TREND_SETS__", json.dumps(trend_sets, ensure_ascii=False)))
+    _top_meta = (f"<span>持仓 <b>{esc(_top_period)}</b></span>" if _top_period else "")
+    _stat_dir = (f"{v_dir:.1f}%" if v_dir is not None else "-")
+    _stat_mag = (f"{v_mag:.1f}%" if v_mag is not None else "-")
+    _stat_combo = (f"{v_combo:.1f}%" if v_combo is not None else "-")
+    _stat_cover = (f"{v_cover:.0f}%" if v_cover is not None else "-")
+    _stat_mae = (f"{v_mae:.2f}" if v_mae is not None else "-")
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -577,177 +858,72 @@ def render(report, history, out_path, full_holdings=None):
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div><h1>QDII 净值跟踪</h1><div class="sub">披露持仓 × 美股行情 · 静态 + 滚动NNLS</div></div>
-  <div class="sub">报告日 {esc(date)}<br>更新 {esc(gen)}</div>
+<header class="top">
+  <h1>QDII 净值跟踪</h1>
+  <div class="r"><span>{esc(date)} {esc(_gen_hm)} 更新</span>{_top_meta}</div>
 </header>
-
+<nav class="tabs" aria-label="板块导航">
+{nav_html}
+</nav>
 {prov_banner}
 
-<div class="card">
-  <h2>今晚净值预测 <span class="badge">{esc(date)}</span> {ndx_html}</h2>
-  <div class="legend">
-    <span><i style="background:var(--up)"></i>预测上涨</span>
-    <span><i style="background:var(--down)"></i>预测下跌</span>
-    <span style="display:flex;align-items:center;gap:5px;"><span style="font-size:11px;padding:1px 6px;border-radius:99px;background:#f0fdf4;color:#166534">已公布</span>已公布净值的显示预测 vs 实际对照</span>
-    <span class="sub">主数字 = <b>最终预测</b>（静态 / NNLS / 指数三通道，按近 20 日实测误差自动选优）· 基于美股最新收盘（lag=0）</span>
+<section id="predict">
+  <div class="ph">
+    <h2>今晚净值预测</h2>
+    <span class="meta">{pred_meta}</span>
   </div>
+  <p class="lead">{lead}</p>
   <div class="grid">{pred_block}</div>
-</div>
+</section>
 
-<div class="card">
-  <h2>历史预测验证 <span class="badge">{v_n} 条已验证</span></h2>
-  <div class="legend">
-    <span class="sub">闭环：早上预测 → 当晚净值公布 → 次日早上自动验证回填</span>
-    <span class="sub">✓=方向对且|误差|≤1.0pp（综合命中）· 区间=实际落在预测±{f"{v_band:.2f}" if v_band is not None else "-"}pp误差带内</span>
-  </div>
-  <div class="stat-grid">
-    <div class="stat"><div class="num">{f"{v_dir:.1f}%" if v_dir is not None else "-"}</div><div class="lbl">方向命中率</div></div>
-    <div class="stat"><div class="num">{f"{v_mag:.1f}%" if v_mag is not None else "-"}</div><div class="lbl">幅度命中率±1pp</div></div>
-    <div class="stat"><div class="num">{f"{v_combo:.1f}%" if v_combo is not None else "-"}</div><div class="lbl">综合精度命中</div></div>
-    <div class="stat"><div class="num">{f"{v_cover:.0f}%" if v_cover is not None else "-"}</div><div class="lbl">区间覆盖率</div></div>
-    <div class="stat"><div class="num">{f"{v_mae:.2f}" if v_mae is not None else "-"}</div><div class="lbl">MAE（pp）</div></div>
-    <div class="stat"><div class="num">{pv_count}</div><div class="lbl">待验证（今晚公布后回填）</div></div>
+<section class="panel" id="verify">
+  <div class="ph"><h2>历史预测验证</h2><span class="meta">已验证 {v_n} 条 · ✓ 方向对且 |误差| ≤ 1.0pp</span></div>
+  <div class="stats">
+    <div class="sv" title="预测方向与实际方向一致的比例"><div class="n">{_stat_dir}</div><div class="k">方向命中率</div></div>
+    <div class="sv" title="方向对且绝对误差 ≤ 1pp 的比例"><div class="n">{_stat_mag}</div><div class="k">幅度命中率 ±1pp</div></div>
+    <div class="sv" title="方向与幅度同时命中"><div class="n">{_stat_combo}</div><div class="k">综合精度</div></div>
+    <div class="sv" title="实际净值落在预测 ±{_band_s}pp 区间内的比例"><div class="n">{_stat_cover}</div><div class="k">区间覆盖率</div></div>
+    <div class="sv" title="平均绝对误差（百分点）"><div class="n">{_stat_mae}</div><div class="k">MAE（pp）</div></div>
+    <div class="sv" title="今晚净值公布后回填"><div class="n">{pv_count}</div><div class="k">待验证</div></div>
   </div>
   {v_table}
-</div>
+</section>
 
-<div class="card">
-  <h2>美股含量总览</h2>
-  <div class="legend" style="flex-wrap:wrap">
-    <span><i style="background:var(--accent)"></i>估算美股含量%（结构外推）</span>
-    <span><i style="background:#f59e0b;border-radius:99px"></i>当期披露%{f"（{esc(top_desc)}）" if top_desc else ""}</span>
-    <span class="sub">估算 = 当期披露美股% + 未覆盖仓位按全持仓结构外推；NDX β 见 tooltip</span>
-  </div>
-  <div class="chart-box"><canvas id="usChart" role="img" aria-label="美股含量对比条形图">美股含量对比</canvas></div>
-  <div class="sub" style="margin-top:8px"><b>两个期次不同，别混看</b>：当期披露{f"取 {esc(top_desc)}" if top_desc else "取最新报告期"}（季报只披露前十大 → 这是<b>下限</b>）；全持仓结构取最近年报/半年报{f"（{esc(full_period_any)}）" if full_period_any else ""}——季报不披露全持仓，所以这个期次必然滞后，仅用于补齐未披露的那部分仓位。NDX β &gt; 1 表示对纳指放大暴露。</div>
-</div>
-
-<div class="card">
-  <h2>基金涨跌幅对比（近30日）</h2>
+<section class="panel" id="us">
+  <div class="ph"><h2>美股含量</h2><span class="meta">{_us_meta}</span></div>
   <div class="legend">
-    <span class="sub">相对区间首日的累计涨跌幅 % · 曲线越高涨得越好 · 随每日运行滚动更新</span>
+    <span><i style="background:var(--acc)"></i>估算美股含量（结构外推）</span>
+    <span><i class="dot" style="background:#f59e0b"></i>当期披露美股%（下限）</span>
   </div>
-  <div class="chart-box"><canvas id="trendChart" role="img" aria-label="基金涨跌幅对比折线图">基金涨跌幅对比</canvas></div>
-</div>
+  <div class="chart"><canvas id="usChart" role="img" aria-label="美股含量对比条形图">美股含量对比</canvas></div>
+  <p class="note">{_us_note}</p>
+</section>
 
-<div class="card">
-  <h2>持仓质量（历史回测）</h2>
+<section class="panel" id="trend">
+  <div class="ph"><h2>基金涨跌幅对比（近30日）</h2><span class="meta">相对区间首日累计 %</span></div>
+  <div class="chart"><canvas id="trendChart" role="img" aria-label="基金涨跌幅对比折线图">基金涨跌幅对比</canvas></div>
+</section>
+
+<section class="panel" id="quality">
+  <div class="ph"><h2>持仓质量（历史回测）</h2><span class="meta">披露覆盖率 &lt; 40% 标橙</span></div>
   {q_table}
-</div>
+</section>
 
-<div class="card">
-  <h2>疑似调仓（滚动NNLS vs 披露）</h2>
-  {adj_block}
-</div>
+<section class="panel" id="holdings">
+  <div class="ph"><h2>持仓与调仓</h2><span class="meta">季报前十大 vs 滚动 NNLS · 全持仓档案为年报/半年报</span></div>
+  {holdings_block}
+</section>
 
-<div class="card">
-  <h2>全部持仓档案 <span class="badge">年报 / 半年报{f" · {esc(full_report_date)}" if full_report_date else ""}</span></h2>
-  <div class="legend">
-    <span class="sub">年报/半年报披露的全部股票持仓（标的+占比，不含行情）· 季报只披露前十大，故不纳入本档案 · 期次按法定披露时限自动切换</span>
-  </div>
-  {full_block}
-</div>
+{cal_html}
 
-<footer class="sub" style="text-align:center;margin:24px 0 8px;">
-  qdii-nav-tracker · 数据源：天天基金F10 / 东财lsjz / 中行牌价 / 新浪行情 · 仅供研究，非投资建议
-</footer>
+<footer>qdii-nav-tracker · 仅供研究，非投资建议</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<script>
-var US_FULL = {json.dumps(chart_full, ensure_ascii=False)};
-var US_PERIOD = {json.dumps(chart_period, ensure_ascii=False)};
-var US_TOPPER = {json.dumps(chart_topper, ensure_ascii=False)};
-var US_KIND = {json.dumps(chart_kind, ensure_ascii=False)};
-var US_COV = {json.dumps(chart_cov)};
-var US_TOP = {json.dumps(chart_us)};
-var US_BETA = {json.dumps(chart_beta)};
-new Chart(document.getElementById('usChart'), {{
-  type: 'bar',
-  data: {{
-    labels: {json.dumps(chart_labels, ensure_ascii=False)},
-    datasets: [
-      {{
-        label: '估算美股含量（结构外推）',
-        data: {json.dumps(chart_est)},
-        backgroundColor: '#2563eb', borderRadius: 4,
-        barPercentage: 0.62, categoryPercentage: 0.62
-      }},
-      {{
-        label: '当期披露（下限）',
-        data: {json.dumps(chart_us)},
-        type: 'line',
-        borderColor: '#f59e0b', backgroundColor: '#f59e0b',
-        borderWidth: 2, pointRadius: 3, pointHoverRadius: 5,
-        pointStyle: 'circle', tension: 0.2, fill: false
-      }}
-    ]
-  }},
-  options: {{
-    responsive: true, maintainAspectRatio: false,
-    interaction: {{mode: 'index', intersect: false}},
-    plugins: {{
-      legend: {{position: 'bottom', labels: {{boxWidth: 10, padding: 10, font: {{size: 11}}, usePointStyle: true}}}},
-      tooltip: {{
-        callbacks: {{
-          label: function(ctx) {{
-            return ' ' + ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%';
-          }},
-          afterLabel: function(ctx) {{
-            var i = ctx.dataIndex;
-            if (ctx.datasetIndex === 0) {{
-              var d = (ctx.parsed.y - US_TOP[i]).toFixed(1);
-              return ['= 当期披露 ' + US_TOP[i] + '%（' + US_TOPPER[i] + '）',
-                      '＋ 未覆盖仓位外推 ' + d + 'pp',
-                      '外推结构取自 ' + US_PERIOD[i] + ' 全持仓（美股 ' + US_FULL[i] + '%）',
-                      'NDX β ' + US_BETA[i]];
-            }}
-            return ['期次 ' + US_TOPPER[i] + ' · ' + US_KIND[i],
-                    '覆盖净值仓位 ' + US_COV[i] + '%',
-                    '季报只披露前十大 → 这是下限，不是真实敞口'];
-          }}
-        }}
-      }}
-    }},
-    scales: {{
-      y: {{beginAtZero: true, max: 100, ticks: {{callback: v => v + '%'}}, grid: {{color: 'rgba(128,128,128,.12)'}}}},
-      x: {{grid: {{display: false}}, ticks: {{font: {{size: 11}}}}}}
-    }}
-  }}
-}});
-
-new Chart(document.getElementById('trendChart'), {{
-  type: 'line',
-  data: {{
-    labels: {trend_dates_json},
-    datasets: {json.dumps(trend_sets, ensure_ascii=False)}
-  }},
-  options: {{
-    responsive: true, maintainAspectRatio: false,
-    interaction: {{mode: 'index', intersect: false}},
-    plugins: {{
-      legend: {{position: 'bottom', labels: {{boxWidth: 10, padding: 8, font: {{size: 10}}, usePointStyle: true}}}},
-      tooltip: {{
-        displayColors: true,
-        callbacks: {{
-          label: function(ctx) {{
-            var v = ctx.parsed.y;
-            return ' ' + ctx.dataset.label + ': ' + (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
-          }}
-        }}
-      }}
-    }},
-    scales: {{
-      y: {{ticks: {{callback: v => (v >= 0 ? '+' : '') + v + '%'}}, grid: {{color: 'rgba(128,128,128,.12)'}}}},
-      x: {{grid: {{display: false}}, ticks: {{maxTicksLimit: 6, font: {{size: 10}}}}}}
-    }}
-  }}
-}});
-</script>
+<script>{js}</script>
 </body>
 </html>"""
 
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html_doc)
     print("HTML ->", out_path, f"({len(html_doc)} bytes)")
