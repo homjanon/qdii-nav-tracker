@@ -49,9 +49,10 @@ CSS = r"""
   --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:inherit}
+a,button{-webkit-tap-highlight-color:transparent}
 .wrap{max-width:1280px;margin:0 auto;padding:22px 24px 56px}
 .mono{font-family:var(--mono);font-size:12px;color:var(--sub)}
 .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
@@ -68,6 +69,7 @@ a{color:inherit}
 .tabs a{color:var(--sub);text-decoration:none;white-space:nowrap;padding:1px 0;border-bottom:2px solid transparent}
 .tabs a:hover{color:var(--ink)}
 .tabs a.on{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 /* 板块标题 */
 section{scroll-margin-top:54px}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 10px}
@@ -128,6 +130,7 @@ th.num{text-align:right} th.c{text-align:center}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .legend .dot{border-radius:99px}
 .note{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.7}
+.swipe-hint{display:none}
 /* 质量表 */
 .qn{font-weight:650}
 .qc{font-family:var(--mono);font-size:12px;color:var(--muted)}
@@ -156,12 +159,12 @@ table.adj td.wname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fulldet[open] summary::before{content:"－"}
 .fulldet summary b{font-weight:650;font-size:13px}
 .fulldet summary:hover b{color:var(--acc)}
-.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;padding:4px 0 10px}
-.hrow{display:grid;grid-template-columns:26px 58px minmax(0,1fr) 58px;gap:6px;align-items:baseline;
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;padding:4px 0 10px}
+.hrow{display:grid;grid-template-columns:26px 92px minmax(0,1fr) 58px;gap:6px;align-items:baseline;
   padding:3px 0;border-bottom:1px solid #f2f4f7;font-size:12.5px}
 .hrow.hh{color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
 .hrow .hn{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-.hrow .hc{font-family:var(--mono);font-size:12px;color:#475569}
+.hrow .hc{font-family:var(--mono);font-size:12px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hrow .hname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 口径与方法论 */
 .cal{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
@@ -177,6 +180,67 @@ footer{margin-top:22px;text-align:center;font-size:12px;color:var(--muted)}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats{grid-template-columns:repeat(3,1fr)}
   .hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .wrap{padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
+  .top{flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:10px}
+  .top h1{font-size:18px}
+  .top .r{gap:12px}
+  .tabs{gap:10px;margin:0 -12px 2px;padding:8px 12px;font-size:12.5px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  section{scroll-margin-top:46px}
+  .ph{flex-direction:column;align-items:flex-start;gap:2px;margin:18px 0 8px}
+  .ph h2{font-size:15px}
+  .ph .meta{font-size:12px;line-height:1.75}
+  .panel{margin-top:10px;padding:12px 12px 12px}
+  .panel .ph{margin:0 0 8px}
+  .lead{font-size:13px;margin-bottom:8px}
+  .provb{font-size:12.5px;padding:8px 10px}
+  /* 预测卡片：单列 + 左右分区（左名称/标签，右大数字） */
+  .grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .fund{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;padding:10px 12px 8px}
+  .fh{grid-column:1;grid-row:1;align-items:center}
+  .fh .spk{display:none}
+  .ftag{grid-column:1;grid-row:2;margin-top:3px;gap:4px}
+  .fp{grid-column:2;grid-row:1 / span 2;align-self:center;justify-self:end;margin:0;font-size:26px;text-align:right;white-space:nowrap}
+  .fch{grid-column:1 / -1;margin-top:5px}
+  .fnv{grid-column:1 / -1;gap:6px;margin-top:6px;padding-top:6px}
+  .fver{grid-column:1 / -1;margin-top:5px;font-size:12px}
+  .fpur{grid-column:1 / -1;margin-top:6px;padding-top:6px}
+  /* 验证统计 */
+  .stats{gap:6px;margin:2px 0 10px}
+  .sv{padding:7px 4px;border-radius:5px}
+  .sv .n{font-size:17px}
+  .sv .k{font-size:11.5px}
+  /* 表格横滑（只在表内滑，不撑宽页面） */
+  .swipe-hint{display:block;text-align:right;font-size:12px;color:var(--muted);margin:0 0 4px}
+  .tscroll{margin:0 -2px;padding-bottom:2px}
+  .tvwrap table{min-width:520px}
+  .tqwrap table{min-width:560px}
+  .tawrap table{min-width:520px}
+  th{padding:6px 6px}
+  td{padding:6px 6px;font-size:12.5px}
+  .tscroll td{white-space:nowrap}
+  .vmore button{padding:7px 20px;font-size:13px}
+  /* 图表 */
+  .chart{height:280px}
+  .legend{gap:6px 14px;font-size:12px}
+  .note{font-size:12px}
+  /* 持仓与调仓：基金切换条横滑 */
+  .ftabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -12px 8px;padding:0 12px 2px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .ftabs::-webkit-scrollbar{display:none}
+  .ftab{flex:0 0 auto;min-height:32px;padding:5px 10px;font-size:13px}
+  .pmeta{font-size:12px;line-height:1.7;margin:0 0 8px}
+  .fulldet summary{font-size:12px;padding:9px 0}
+  .hgrid{grid-template-columns:minmax(0,1fr);gap:0}
+  .hcol:not(:first-child) .hrow.hh{display:none}
+  .hrow{grid-template-columns:24px 86px minmax(0,1fr) 52px;gap:4px;font-size:12.5px}
+  .hrow .hc{font-size:11.5px}
+  /* 口径 / 页脚 */
+  .cal{margin-top:18px;padding-top:10px}
+  .cal summary{font-size:12.5px}
+  .cal .c{max-width:100%;font-size:12.5px;line-height:1.8}
+  footer{margin-top:18px}
 }
 """
 
@@ -245,6 +309,7 @@ JS_TMPL = r"""
   var usLabels=__US_LABELS__, usEst=__US_EST__, usTop=__US_TOP__,
       usFull=__US_FULL__, usPer=__US_PER__, usBeta=__US_BETA__,
       usTopPer=__US_TOPPER__, usKind=__US_KIND__, usCov=__US_COV__;
+  var small=window.innerWidth<640;
   var el=document.getElementById('usChart');
   if(el && window.Chart){
     new Chart(el,{type:'bar',data:{labels:usLabels,datasets:[
@@ -266,18 +331,18 @@ JS_TMPL = r"""
                   '季报只披露前十大 → 这是下限，不是真实敞口'];
         }}}},
       scales:{y:{beginAtZero:true,max:100,ticks:{callback:function(v){return v+'%';}},grid:{color:'rgba(100,116,139,.12)'}},
-              x:{grid:{display:false},ticks:{font:{size:12}}}}}});
+              x:{grid:{display:false},ticks:small?{autoSkip:false,maxRotation:90,minRotation:90,font:{size:11}}:{font:{size:12}}}}}});
   }
   var td=__TREND_DATES__, ts=__TREND_SETS__;
   var tl=document.getElementById('trendChart');
   if(tl && window.Chart){
     new Chart(tl,{type:'line',data:{labels:td,datasets:ts},options:{responsive:true,maintainAspectRatio:false,
       interaction:{mode:'index',intersect:false},
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:9,font:{size:12},usePointStyle:true}},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:small?8:10,padding:small?5:9,font:{size:small?11:12},usePointStyle:true}},
         tooltip:{displayColors:true,callbacks:{label:function(c){var v=c.parsed.y;
           return ' '+c.dataset.label+': '+(v>=0?'+':'')+v.toFixed(2)+'%';}}}},
       scales:{y:{ticks:{callback:function(v){return (v>=0?'+':'')+v+'%';}},grid:{color:'rgba(100,116,139,.12)'}},
-              x:{grid:{display:false},ticks:{maxTicksLimit:8,font:{size:12}}}}}});
+              x:{grid:{display:false},ticks:{maxTicksLimit:small?4:8,font:{size:small?11:12}}}}}});
   }
   // 验证表：查看更多 / 收起
   var btn=document.getElementById('v-more-btn');
@@ -300,12 +365,21 @@ JS_TMPL = r"""
   // 顶部导航：滚动高亮当前板块
   var links=[].slice.call(document.querySelectorAll('.tabs a'));
   var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  var tabbar=document.querySelector('.tabs');
   function spy(){
     var y=window.scrollY+100, idx=0;
     secs.forEach(function(s,i){
       if(s && (s.getBoundingClientRect().top + window.scrollY) <= y) idx=i;
     });
-    links.forEach(function(a,i){a.classList.toggle('on', i===idx);});
+    var act=null;
+    links.forEach(function(a,i){
+      var on=(i===idx); a.classList.toggle('on', on); if(on) act=a;
+    });
+    if(act && tabbar && tabbar.scrollWidth>tabbar.clientWidth+1){
+      var ar=act.getBoundingClientRect(), tr=tabbar.getBoundingClientRect();
+      if(ar.right>tr.right-10) tabbar.scrollLeft += ar.right-tr.right+10;
+      else if(ar.left<tr.left+10) tabbar.scrollLeft -= tr.left-ar.left+10;
+    }
   }
   window.addEventListener('scroll', spy, {passive:true}); spy();
 })();
@@ -547,12 +621,14 @@ def render(report, history, out_path, full_holdings=None):
     v_table_head = ("<table class='vtab'><thead><tr><th>基金</th><th>预测来源日</th><th>净值日</th>"
                     "<th class='num'>预测</th><th class='num'>实际</th><th class='c'>命中</th>"
                     "<th class='num'>误差</th></tr></thead>")
+    v_hint = '<div class="swipe-hint">左右滑动查看完整表格 →</div>' if v_rows_show else ""
+    v_more = ""
     if v_rows_show:
         if len(verified_all) > 5:
             v_table = (v_table_head
                        + f"<tbody id='v-rows-show'>{v_rows_show}</tbody>"
-                       + f"<tbody id='v-rows-all' style='display:none'>{v_rows_all}</tbody></table>"
-                       + "<div class='vmore'><button id='v-more-btn' type='button'>查看更多</button></div>")
+                       + f"<tbody id='v-rows-all' style='display:none'>{v_rows_all}</tbody></table>")
+            v_more = "<div class='vmore'><button id='v-more-btn' type='button'>查看更多</button></div>"
         else:
             v_table = v_table_head + f"<tbody>{v_rows_show}</tbody></table>"
     else:
@@ -692,7 +768,7 @@ def render(report, history, out_path, full_holdings=None):
     # ---- 持仓与调仓（2026-12-15 合并：疑似调仓 + 全部持仓档案）----
     # 原两个板块各自 12 条折叠行，且「查看全部持仓档案」锚点跳转。
     # 合并后：12 个基金切换按钮 + 调仓表 + 内嵌折叠全持仓档案（4 栏紧凑列表）。
-    HL_COLS = 4
+    HL_COLS = 3
     tabs_html, panes_html = [], []
     first_code = None
     for code, r in funds.items():
@@ -760,7 +836,7 @@ def render(report, history, out_path, full_holdings=None):
                     nm = str(x.get("name", ""))
                     col_rows.append(
                         f'<div class="hrow"><span class="hn">{esc(x.get("seq", ""))}</span>'
-                        f'<span class="hc">{esc(x.get("code", ""))}</span>'
+                        f'<span class="hc" title="{esc(x.get("code", ""))}">{esc(x.get("code", ""))}</span>'
                         f'<span class="hname" title="{esc(nm)}">{esc(nm)}</span>'
                         f'<span class="num">{float(x.get("pct") or 0):.2f}%</span></div>')
                 cols_html.append('<div class="hcol">' + "".join(col_rows) + "</div>")
@@ -781,11 +857,12 @@ def render(report, history, out_path, full_holdings=None):
       <div class="pmeta"><b>{esc(FUND_NAMES.get(code, code))}</b> <span class="mono">{esc(code)}</span> ·
         {esc(hold_desc)} · 疑似调仓 <b class="warn-n">{changed}</b> 项
         <span class="sub">（|NNLS − 披露| &gt; 2pp）</span>{proxy_note}</div>
-      <table class="adj">
+      <div class="swipe-hint">左右滑动查看完整表格 →</div>
+      <div class="tscroll tawrap"><table class="adj">
         <colgroup><col style="width:9%"><col style="width:23%"><col style="width:13%"><col style="width:16%"><col style="width:22%"><col style="width:17%"></colgroup>
         <thead><tr><th>代码</th><th>名称</th><th class="num">披露%</th><th class="num">NNLS估计%</th><th class="num">差异</th><th class="num">最新涨跌幅</th></tr></thead>
         <tbody>{''.join(rows)}</tbody>
-      </table>
+      </table></div>
       {full_html}
     </div>''')
     if tabs_html:
@@ -850,7 +927,8 @@ def render(report, history, out_path, full_holdings=None):
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
 <title>QDII 净值跟踪 · {esc(date)}</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -888,7 +966,9 @@ def render(report, history, out_path, full_holdings=None):
     <div class="sv" title="平均绝对误差（百分点）"><div class="n">{_stat_mae}</div><div class="k">MAE（pp）</div></div>
     <div class="sv" title="今晚净值公布后回填"><div class="n">{pv_count}</div><div class="k">待验证</div></div>
   </div>
-  {v_table}
+  {v_hint}
+  <div class="tscroll tvwrap">{v_table}</div>
+  {v_more}
 </section>
 
 <section class="panel" id="us">
@@ -908,7 +988,8 @@ def render(report, history, out_path, full_holdings=None):
 
 <section class="panel" id="quality">
   <div class="ph"><h2>持仓质量（历史回测）</h2><span class="meta">披露覆盖率 &lt; 40% 标橙</span></div>
-  {q_table}
+  <div class="swipe-hint">左右滑动查看完整表格 →</div>
+  <div class="tscroll tqwrap">{q_table}</div>
 </section>
 
 <section class="panel" id="holdings">
