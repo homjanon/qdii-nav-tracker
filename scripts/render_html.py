@@ -811,9 +811,11 @@ def render(report, history, out_path, full_holdings=None):
 
     nav_items = [("predict", "净值预测"), ("verify", "历史验证"), ("us", "美股含量"),
                  ("trend", "30日涨跌"), ("quality", "持仓质量"), ("holdings", "持仓与调仓")]
-    nav_html = "\n".join(
-        f'<a href="#{k}"{" class=\'on\'" if i == 0 else ""}>{v}</a>'
-        for i, (k, v) in enumerate(nav_items))
+    _nav_links = []
+    for _i, (_k, _v) in enumerate(nav_items):
+        _on = ' class="on"' if _i == 0 else ""
+        _nav_links.append(f'<a href="#{_k}"{_on}>{_v}</a>')
+    nav_html = "\n".join(_nav_links)
 
     # 页头时间/持仓期次
     _gen_hm = ""
